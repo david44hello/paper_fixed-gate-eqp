@@ -1,0 +1,1287 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,bm,booktabs,tabularx,placeins,enumitem,needspace}
+\usepackage[margin=1in]{geometry}
+\setlist{topsep=3pt,itemsep=2pt,parsep=0pt,leftmargin=1.8em}
+\usepackage{tikz}
+\usetikzlibrary{patterns,arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\hypersetup{
+  pdftitle={Exact Fixed-Gate Quantum Polynomial-Time Algorithms Solve Pell's Equation, Solvable Black-Box Groups, and Hidden Subgroups},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{maintheorem}{Theorem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{openquestion}[theorem]{Open Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\allowdisplaybreaks
+
+\newcommand{\Ggate}{\mathcal{G}_0}
+\newcommand{\Hgate}{\mathsf{H}}
+\newcommand{\Sgate}{\mathsf{S}}
+\newcommand{\Tgate}{\mathsf{T}}
+\newcommand{\EQP}{\mathsf{EQP}}
+\newcommand{\BQP}{\mathsf{BQP}}
+
+\title[Exact Fixed-Gate Quantum Polynomial-Time Algorithms]{Exact Fixed-Gate Quantum Polynomial-Time Algorithms Solve Pell's Equation, Solvable Black-Box Groups, and Hidden Subgroups}
+\author{Dave Goel}
+\dedicatory{\normalfont\footnotesize First version: December 13, 2026. This version: December 13, 2026.}
+\subjclass[2020]{Primary 81P68, 68Q12, 11Y16; Secondary 11R29, 20D10, 11D09}
+\keywords{exact quantum polynomial time, fixed finite gate set, hidden subgroup problem, solvable black-box groups, Pell's equation, principal ideal problem, quadratic class groups}
+
+\begin{document}
+
+\begin{abstract}
+We prove that uniform polynomial-time families of exact quantum circuits over the single fixed finite gate set $\mathcal{G}_0 = \{\mathrm{NOT}, \mathrm{CNOT}, \mathrm{Toffoli}, \mathsf{H}, \mathsf{S}\}$ (with inverses and singly controlled versions)---using no runtime rotations, no modular Fourier gate oracles, and no postselection---solve five central problems in quantum algebra and algebraic number theory with probability identically~$1$: (1)~finite abelian and finite-index $\mathbb{Z}^n$-lattice hidden subgroup problems with arbitrary binary orders and orthogonal state oracles; (2)~the standard classical-output tasks on uniquely encoded finite solvable black-box groups (solvability recognition, prime polycyclic series, order, membership, coordinates, derived series, and abelian quotients) without supplied prime factors or Fourier oracles; (3)~the normal hidden subgroup problem on uniquely encoded finite solvable black-box groups; (4)~real-quadratic irrational period finding, Pell's equation, fundamental units, and the Principal Ideal Problem (in compact representation, with regulators to unary precision); and (5)~ideal, ray, and narrow class groups, together with unit and $S$-unit groups, of every quadratic number field.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Exact quantum polynomial time ($\EQP$) demands worst-case polynomial circuit size and probability identically~$1$ of returning the correct answer. As highlighted by Nishimura and Ozawa~\cite{NO09}, the gate-set convention is decisive in exact computation: while approximate universality compiles arbitrary single-qubit rotations in bounded-error $\BQP$, every circuit over a fixed finite gate set such as
+\[
+\Ggate := \{\mathrm{NOT},\ \mathrm{CNOT},\ \mathrm{Toffoli},\ \Hgate,\ \Sgate\}
+\]
+(together with inverses and singly controlled versions) with classical basis and permutation oracles generates transition amplitudes exclusively in the cyclotomic-dyadic ring $\mathbb{Z}[i, 1/\sqrt{2}]$, and measurement probabilities in $\mathbb{Z}[1/2, \sqrt{2}]$ whose rational elements are dyadic. In particular, neither exact quantum Fourier transforms modulo arbitrary odd primes $p$ nor unflagged uniform sampling over odd cardinalities can be synthesized directly over $\Ggate$, and for irrational periods on real circles generic uniform grids fail to align spectral peaks, causing persistent discretization leakage. Our algorithms bypass both primitives for all listed classical-output tasks.
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth, scale=0.95, transform shape]
+  \definecolor{newdark}{RGB}{18,104,58}
+  \definecolor{priorpale}{RGB}{198,234,208}
+  \definecolor{softgray}{RGB}{236,240,244}
+  \definecolor{nonred}{RGB}{182,36,36}
+
+  \node[anchor=center, font=\footnotesize\bfseries] at (7.05, 6.72) {(a) Resolution map: $\mathsf{BQP}$ vs.\ $\mathrm{QFT}_m$-oracle $\mathsf{EQP}$ vs.\ fixed-gate $\mathsf{EQP}$ over $\mathcal{G}_0$};
+
+  \fill[priorpale] (0.0, 6.08) rectangle (0.40, 6.32); \draw[newdark!65] (0.0, 6.08) rectangle (0.40, 6.32);
+  \node[anchor=west, font=\fontsize{6.3}{7.1}\selectfont] at (0.48, 6.20) {Prior polynomial-time};
+
+  \fill[white] (3.85, 6.08) rectangle (4.25, 6.32); \draw[black!55, dashed] (3.85, 6.08) rectangle (4.25, 6.32);
+  \node[anchor=west, font=\fontsize{6.3}{7.1}\selectfont] at (4.33, 6.20) {Previously open};
+
+  \fill[newdark] (7.20, 6.08) rectangle (7.60, 6.32); \draw[newdark, thick] (7.20, 6.08) rectangle (7.60, 6.32);
+  \node[anchor=west, font=\fontsize{6.3}{7.1}\selectfont\bfseries] at (7.68, 6.20) {NEW: Fixed-gate $\mathsf{EQP}$ over $\mathcal{G}_0$ (This paper)};
+
+  \node[align=center, font=\fontsize{6.2}{7.0}\selectfont\bfseries] at (4.65, 5.56) {Bounded-error $\mathsf{BQP}$\\(error $\varepsilon > 0$)};
+  \node[align=center, font=\fontsize{6.2}{7.0}\selectfont\bfseries] at (7.85, 5.56) {Continuous / $\mathrm{QFT}_m$ $\mathsf{EQP}$\\(rotations or oracle)};
+  \node[align=center, font=\fontsize{6.2}{7.0}\selectfont\bfseries, text=newdark] at (11.85, 5.56) {Fixed-gate $\mathsf{EQP}$ over $\mathcal{G}_0$\\($\Pr = 1$, no rotations/oracles)};
+
+  \node[anchor=east, align=right, font=\scriptsize\bfseries] at (3.05, 4.70) {Finite Abelian \&\\$\mathbb{Z}^n$-Lattice HSP};
+  \fill[priorpale] (3.20, 4.25) rectangle (6.10, 5.15); \draw[newdark!65] (3.20, 4.25) rectangle (6.10, 5.15);
+  \node[align=center, font=\fontsize{5.8}{6.8}\selectfont, text=newdark!85!black] at (4.65, 4.70) {Prior (Shor / Kitaev)\\bounded error};
+  \fill[priorpale] (6.25, 4.25) rectangle (9.45, 5.15); \draw[newdark!65] (6.25, 4.25) rectangle (9.45, 5.15);
+  \node[align=center, font=\fontsize{5.4}{6.3}\selectfont, text=newdark!85!black] at (7.85, 4.70) {Prior: Brassard--H\o yer,\\Mosca--Zalka, Dong et al.,\\Imran--Ivanyos};
+  \fill[newdark] (9.60, 4.25) rectangle (14.10, 5.15); \draw[newdark, very thick] (9.60, 4.25) rectangle (14.10, 5.15);
+  \node[align=center, font=\fontsize{5.5}{6.6}\selectfont\bfseries, text=white] at (11.85, 4.70) {NEW (Thm~\ref*{thm:1}): All binary orders\\\& state oracles (extends 1-element\\OpenAI / Pullagurla / Kang cases)};
+
+  \node[anchor=east, align=right, font=\scriptsize\bfseries] at (3.05, 3.65) {Solvable Black-Box\\Groups (unique enc.)};
+  \fill[priorpale] (3.20, 3.20) rectangle (6.10, 4.10); \draw[newdark!65] (3.20, 3.20) rectangle (6.10, 4.10);
+  \node[align=center, font=\fontsize{5.8}{6.8}\selectfont, text=newdark!85!black] at (4.65, 3.65) {Prior: Watrous (2001)\\bounded error};
+  \fill[priorpale] (6.25, 3.20) rectangle (9.45, 4.10); \draw[newdark!65] (6.25, 3.20) rectangle (9.45, 4.10);
+  \node[align=center, font=\fontsize{5.5}{6.5}\selectfont, text=newdark!85!black] at (7.85, 3.65) {Prior: Imran--Ivanyos (2022)\\(needs $\mathrm{QFT}_m$ \& $|G| \mid m^k$)};
+  \fill[newdark] (9.60, 3.20) rectangle (14.10, 4.10); \draw[newdark, very thick] (9.60, 3.20) rectangle (14.10, 4.10);
+  \node[align=center, font=\fontsize{5.5}{6.6}\selectfont\bfseries, text=white] at (11.85, 3.65) {NEW (Thm~\ref*{thm:2}): Listed classical tasks,\\zero prime list or $\mathrm{QFT}_m$ oracle\\(controlled shear Lem.~\ref*{lem:polycyclic-prep})};
+
+  \node[anchor=east, align=right, font=\scriptsize\bfseries] at (3.05, 2.60) {Normal HSP in\\Solvable Groups};
+  \fill[priorpale] (3.20, 2.15) rectangle (6.10, 3.05); \draw[newdark!65] (3.20, 2.15) rectangle (6.10, 3.05);
+  \node[align=center, font=\fontsize{5.7}{6.7}\selectfont, text=newdark!85!black] at (4.65, 2.60) {Prior: Ivanyos--Magniez--\\Santha (2003), $\mathsf{BQP}$};
+  \fill[white] (6.25, 2.15) rectangle (9.45, 3.05); \draw[black!55, dashed] (6.25, 2.15) rectangle (9.45, 3.05);
+  \node[align=center, font=\fontsize{5.7}{6.7}\selectfont, text=black!75] at (7.85, 2.60) {Open in $\mathsf{EQP}$\\(no exact normal-HSP lift)};
+  \fill[newdark] (9.60, 2.15) rectangle (14.10, 3.05); \draw[newdark, very thick] (9.60, 2.15) rectangle (14.10, 3.05);
+  \node[align=center, font=\fontsize{5.5}{6.6}\selectfont\bfseries, text=white] at (11.85, 2.60) {NEW (Thm~\ref*{thm:3}): Exact normal HSP\\shared-DAG SLP $O(\ell^4)$,\\constant nesting depth $4$};
+
+  \node[anchor=east, align=right, font=\scriptsize\bfseries] at (3.05, 1.55) {Pell's Equation,\\Units \& PIP};
+  \fill[priorpale] (3.20, 1.10) rectangle (6.10, 2.00); \draw[newdark!65] (3.20, 1.10) rectangle (6.10, 2.00);
+  \node[align=center, font=\fontsize{5.8}{6.8}\selectfont, text=newdark!85!black] at (4.65, 1.55) {Prior: Hallgren (2007)\\bounded error};
+  \fill[white] (6.25, 1.10) rectangle (9.45, 2.00); \draw[black!55, dashed] (6.25, 1.10) rectangle (9.45, 2.00);
+  \node[align=center, font=\fontsize{5.7}{6.7}\selectfont, text=black!75] at (7.85, 1.55) {Open in $\mathsf{EQP}$\\(irrational period leakage)};
+  \fill[newdark] (9.60, 1.10) rectangle (14.10, 2.00); \draw[newdark, very thick] (9.60, 1.10) rectangle (14.10, 2.00);
+  \node[align=center, font=\fontsize{5.5}{6.6}\selectfont\bfseries, text=white] at (11.85, 1.55) {NEW (Thm~\ref*{thm:4}): Compact Pell, units,\\regulator \& PIP (3-branch\\calibration + Barvinok Lem.~\ref*{lem:barvinok-sum})};
+
+  \node[anchor=east, align=right, font=\scriptsize\bfseries] at (3.05, 0.50) {Quadratic Class, Ray,\\Narrow \& $S$-Unit Grps};
+  \fill[priorpale] (3.20, 0.05) rectangle (6.10, 0.95); \draw[newdark!65] (3.20, 0.05) rectangle (6.10, 0.95);
+  \node[align=center, font=\fontsize{5.6}{6.6}\selectfont, text=newdark!85!black] at (4.65, 0.50) {Prior: Hallgren (2007)\\real ordinary class groups};
+  \fill[white] (6.25, 0.05) rectangle (9.45, 0.95); \draw[black!55, dashed] (6.25, 0.05) rectangle (9.45, 0.95);
+  \node[align=center, font=\fontsize{5.7}{6.7}\selectfont, text=black!75] at (7.85, 0.50) {Open in $\mathsf{EQP}$\\(overlap leakage)};
+  \fill[newdark] (9.60, 0.05) rectangle (14.10, 0.95); \draw[newdark, very thick] (9.60, 0.05) rectangle (14.10, 0.95);
+  \node[align=center, font=\fontsize{5.5}{6.6}\selectfont\bfseries, text=white] at (11.85, 0.50) {NEW (Thm~\ref*{thm:5} \& Cor.~\ref*{cor:5.1}): All real\\\& imag.\ class, ray, narrow \&\\compact unit/$S$-unit groups};
+\end{tikzpicture}
+
+\vspace{0.35cm}
+
+\begin{tikzpicture}[font=\scriptsize]
+  \definecolor{newdark}{RGB}{18,104,58}
+  \definecolor{priorpale}{RGB}{198,234,208}
+  \definecolor{inkblue}{RGB}{24,78,150}
+  \definecolor{nonred}{RGB}{182,36,36}
+
+  \begin{axis}[
+    width=0.86\textwidth,
+    height=5.0cm,
+    title style={font=\footnotesize\bfseries, align=center, yshift=5pt},
+    title={(b) Exact 1-step Grover boost $\sin^2(3\arcsin\sqrt{p})$ after dyadic calibration (Lemmas~\ref{lem:two-branch}--\ref{lem:three-branch})},
+    xlabel={Calibrated trial success probability $p$ on YES instances ($p = 0$ on NO instances)},
+    ylabel={Post-reflection success prob.},
+    xmin=0, xmax=0.63,
+    ymin=0, ymax=1.24,
+    xtick={0, 0.125, 0.25, 0.375, 0.5},
+    xticklabels={$0$, $1/8$, $1/4$, $3/8$, $1/2$},
+    ytick={0, 0.25, 0.5, 0.75, 1.0},
+    grid=both,
+    grid style={black!10, thin},
+    axis lines=left,
+    legend cell align=left,
+    legend style={at={(0.98, 0.03)}, anchor=south east, font=\fontsize{6.1}{7.1}\selectfont, fill=white, draw=black!30, inner sep=2.5pt},
+  ]
+    \addplot[inkblue, very thick, domain=0:0.50, samples=120] {x * (3 - 4*x)^2};
+    \addlegendentry{1-step $\mathcal{G}_0$ reflection: $p(3 - 4p)^2$}
+
+    \addplot[black!45, thick, dashed, domain=0:0.50, samples=2] {x};
+    \addlegendentry{Uncalibrated identity $p \mapsto p$}
+
+    \addplot[only marks, mark=*, mark size=2.8pt, newdark] coordinates {(0.25, 1.0)};
+    \addplot[only marks, mark=square*, mark size=2.6pt, nonred] coordinates {(0.0, 0.0)};
+
+    \draw[newdark, thick, dotted] (axis cs:0.25, 0) -- (axis cs:0.25, 1.0);
+    \draw[newdark, thick, dotted] (axis cs:0, 1.0) -- (axis cs:0.25, 1.0);
+
+    \node[anchor=north east, align=left, font=\fontsize{5.6}{6.5}\selectfont\bfseries, text=newdark, fill=white, fill opacity=0.96, text opacity=1, draw=newdark!70, inner sep=2.0pt] (yesbox) at (axis cs:0.62, 1.22) {Calibrated YES mass $p = 1/4$:\\Branch 1 $+$ Branch 2 (cancels $E_{a,i}$)\\$+$ Branch 3 (gap) $\implies \Pr = 1$};
+    \draw[newdark, very thick, ->] (yesbox.west) -- (axis cs:0.258, 1.005);
+
+    \node[anchor=west, align=left, font=\fontsize{5.6}{6.5}\selectfont\bfseries, text=nonred!90!black, fill=white, fill opacity=0.96, text opacity=1, draw=nonred!65, inner sep=2.0pt] at (axis cs:0.095, 0.43) {NO instances:\\$p = 0 \implies \Pr = 0$};
+    \draw[nonred!90!black, thick, ->] (axis cs:0.095, 0.34) -- (axis cs:0.008, 0.025);
+  \end{axis}
+\end{tikzpicture}
+\caption{Overview of the fixed-gate $\EQP$ results and calibration mechanism. \textbf{(a)}~Before-and-after landscape across five core problem classes and three quantum circuit models: prior bounded-error $\BQP$ algorithms~\cite{Sho97,Kit95,Wat01,IMS01,Hal07} and continuous-rotation / $\mathrm{QFT}_m$-oracle $\EQP$ algorithms~\cite{BH97,MZ04,II22,DFZQ25} left all five classes open over the strictly fixed finite gate set $\Ggate = \{\mathrm{NOT}, \mathrm{CNOT}, \mathrm{Toffoli}, \Hgate, \Sgate\}$ beyond single-element order/DLog cases~\cite{OAI26-F,Pul26,Kan26}; Theorems~\ref{thm:1}--\ref{thm:5} and Corollary~\ref{cor:5.1} place all five in zero-error fixed-gate $\EQP$. \textbf{(b)}~Three-branch signed-error dyadic calibration (Lemma~\ref{lem:three-branch}) cancels irrational discretization and continuous-overlap errors $E_{a,i}$ identically to zero to hit the exact dyadic mass $p = 1/4$, which a single $\Ggate$ Grover sign-reflection~\cite{Gro96} boosts to $\Pr = 1$ on YES and fixes at $\Pr = 0$ on NO.}\label{fig:overview}
+\end{figure}
+
+Prior exact quantum algorithms in algebra and number theory bypassed these obstructions by enlarging the circuit model or restricting the input:
+\begin{itemize}
+\item Brassard and H\o yer~\cite{BH97} solved Simon's problem~\cite{Sim97} over $\mathbb{Z}_2^n$ exactly using exact amplitude amplification.
+\item Mosca and Zalka~\cite{MZ04} constructed exact Fourier transforms and exact discrete logarithms for known group orders using runtime-computed continuous phase rotations.
+\item Imran and Ivanyos~\cite{II22} gave exact polynomial-time algorithms for the hidden subgroup problem in $\mathbb{Z}_{m^k}^n$ and for solvable black-box groups whose order divides a power of a supplied integer $m$ (so the prime support of $|G|$ is contained in that of $m$), assuming exact modular Fourier gates $\mathrm{QFT}_m$ (via Mosca--Zalka rotations~\cite{MZ04} for general $m$, or exact smooth-modulus circuits as in~\cite{II22}).
+\item Dong, Fan, Zhong, and Qiu~\cite{DFZQ25} gave an exact algorithm for the finite abelian hidden subgroup problem using runtime-computed amplitude-amplification rotations and prior knowledge of $|H|$.
+\item OpenAI~\cite{OAI26-F} established exact polynomial-time integer factorization (\cite[Theorem~1.1]{OAI26-F}) and a prescribed-mass unknown-order trial (\cite[Proposition~3.1]{OAI26-F}) over the strictly fixed finite gate set $\Ggate$. Subsequent fixed-gate notes addressed single-element black-box order finding~\cite[Theorem~1 and Corollary~2]{Pul26} and prime-field discrete logarithms~\cite[Theorem~1.2]{Kan26}.
+\item In contrast, the bounded-error algorithms of Watrous~\cite{Wat01} (solvable black-box groups), Ivanyos, Magniez, and Santha~\cite{IMS01} (normal hidden subgroup problem in solvable groups), and Hallgren~\cite{Hal07} (Pell's equation, real-quadratic Principal Ideal Problem, and real quadratic class groups) remained open in exact polynomial time over $\Ggate$.
+\end{itemize}
+
+\begin{table}[t!]
+\centering
+\caption{Before-and-after comparison across the five main problem classes resolved over $\Ggate$.}\label{tab:comparison}
+\footnotesize
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Problem class} & \textbf{Prior state of the art} & \textbf{This paper (fixed gate set $\Ggate$, $\Pr = 1$)} \\
+\midrule
+\textbf{Finite abelian \& $\mathbb{Z}^n$-lattice HSP} &
+Exact only over $\mathbb{Z}_2^n$~\cite{BH97}, with runtime rotations / $\mathrm{QFT}_m$~\cite{MZ04,II22,DFZQ25}, or 1-element fixed-gate tasks~\cite{OAI26-F,Pul26,Kan26}. &
+\textbf{Theorem~\ref{thm:1}:} Full $\mathbb{Z}^n$-lattice and explicit finite abelian HSP for arbitrary binary orders and classical, clean, or heralded orthogonal state oracles (incl.\ DLog and Kitaev stabilizer~\cite{Kit95}). \\
+\midrule
+\textbf{Uniquely encoded solvable black-box groups} &
+Bounded-error $\BQP$~\cite{Wat01}; exact only with $\mathrm{QFT}_m$ oracle and supplied integer $m$ with $|G| \mid m^k$~\cite{II22}. &
+\textbf{Theorem~\ref{thm:2}:} Exact solvability recognition, prime polycyclic series, order, membership, coordinates, derived series, and abelian quotients---zero prime list or $\mathrm{QFT}_m$ oracle. \\
+\midrule
+\textbf{Normal HSP in solvable groups} &
+Bounded-error $\BQP$~\cite[Thms.~7--8]{IMS01}; open in fixed-gate $\EQP$. &
+\textbf{Theorem~\ref{thm:3}:} Exact normal HSP on every uniquely encoded solvable black-box group; shared-DAG SLP size $O(\ell^4)$ and constant nesting depth $4$. \\
+\midrule
+\textbf{Pell's equation, units \& PIP} &
+Bounded-error $\BQP$~\cite{Hal07}; open in $\EQP$ due to irrational period discretization leakage. &
+\textbf{Theorem~\ref{thm:4}:} Exact compact fundamental unit, regulator to any unary precision, compact Pell's equation $X^2 - DY^2 = 1$, and exact compact Principal Ideal Problem (PIP). \\
+\midrule
+\textbf{Quadratic class, ray, narrow \& $S$-unit groups} &
+Bounded-error $\BQP$ for real ordinary class groups~\cite{Hal07}; open in $\EQP$ due to continuous-overlap leakage. &
+\textbf{Theorem~\ref{thm:5} \& Corollary~\ref{cor:5.1}:} Exact generators, full relation lattices, invariant factors, and orders for ideal, ray, and narrow class groups plus compact unit and $S$-unit bases for all quadratic fields. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+We resolve all five problem classes unconditionally over the single fixed finite gate set $\Ggate$ (Figure~\ref{fig:overview} and Table~\ref{tab:comparison}), building on~\cite{OAI26-F} for exact integer factorization and the polygonal order trial, and on the Extended Riemann Hypothesis for Dedekind zeta functions and finite-order Hecke $L$-functions~\cite[Theorem~1.1 and Corollary~1.2]{OAI26-ERH} to supply Bach's, Greni\'e--Molteni's, and Wesolowski's polynomial-norm class-group and ray-class-group generating sets~\cite{Bac90,GM18,Wes18}. Three new mechanisms drive our algorithms:
+\begin{enumerate}
+\item a \textbf{joint dyadic Fourier block} over $\mathbb{F}_p^d$ (Theorem~\ref{thm:joint-fourier}) synthesizing heralded Gaussian-dyadic entries $\alpha\phi(y\cdot x \bmod p)$ depending solely on the inner product, with exact zero-mean cancellation $\sum_{t=0}^{p-1}\phi(t) = 0$ and polynomial-time computable squared-norm totals via smooth $\sin^{2m}(\pi t)$-windowed binary Fourier circuits and an exact Hadamard-projection linear-combination correction, supported by exact eighth-root phases $(\Hgate\Sgate)^3 = e(1/8)I$ inside $\Ggate$ (Lemma~\ref{lem:gaussian-dyadic});
+\item a \textbf{non-abelian controlled group shear} (Lemma~\ref{lem:polycyclic-prep}) applied to this joint block to prepare uniform polycyclic subgroup superpositions $|K\rangle$ with exact dyadic success mass $q_K \ge 13/16 > 3/4$ and zero recursive membership calls, removing both arbitrary Fourier gates and supplied order multiples from solvable-group exact algorithms; and
+\item a \textbf{three-branch signed-error dyadic calibration lemma} (Lemma~\ref{lem:three-branch}), coupled with coherent short-arc ideal-circle states, a self-contained \textbf{fixed-dimension unary-degree Barvinok lattice summation lemma} (Lemma~\ref{lem:barvinok-sum}), and circle-bin erasure via exact PIP (Section~\ref{sec:erase}), cancelling irrational discretization and continuous-overlap leakage identically to zero without negative probabilities.
+\end{enumerate}
+
+Throughout this paper, classical post-processing and reversible uncomputation are included in the polynomial gate and qubit bounds, and any exact subroutine whose output is deterministic with probability~$1$ may be used cleanly in superposition by copying its classical output and reversing the circuit. Sections~\ref{sec:model}--\ref{sec:calibration} establish the $\Ggate$ circuit model, joint dyadic Fourier block, and dyadic calibration primitives (with the self-contained proofs of Lemmas~\ref{lem:gaussian-dyadic} and~\ref{lem:barvinok-sum} placed in Appendix~\ref{app:synthesis}); Sections~\ref{sec:abelian}--\ref{sec:classgroups} prove Theorems~\ref{thm:1}--\ref{thm:5} and Corollary~\ref{cor:5.1}; and Section~\ref{sec:discussion} records open directions.
+
+\section{Exact Fixed-Gate Quantum Circuit Model and Elementary Synthesis}\label{sec:model}
+
+We work in the polynomial-time uniform exact quantum circuit model over the single fixed finite gate set of~\cite[Section~2]{OAI26-F}:
+\[
+\Ggate := \{\mathrm{NOT},\ \mathrm{CNOT},\ \mathrm{Toffoli},\ \Hgate,\ \Sgate\}
+\]
+together with their inverses and singly controlled versions, where
+\[
+\Hgate = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix},
+\qquad
+\Sgate = \begin{pmatrix} 1 & 0 \\ 0 & i \end{pmatrix}.
+\]
+No input-dependent or runtime-computed continuous rotations, no exact modular Fourier gate oracles, and no postselection on failed branches are permitted. Multiply controlled versions of any gate in $\Ggate$ are compiled cleanly using Toffoli conjunctions into scratch ancillae and Bennett uncomputation~\cite{Ben73,Tof80}. Every deterministic classical polynomial-time computation with an explicit polynomial clock bound compiles into a clean reversible circuit over $\{\mathrm{NOT}, \mathrm{CNOT}, \mathrm{Toffoli}\}$ with all scratch restored to $|0\rangle$.
+
+We write $e(z) := \exp(2\pi i z)$ for $z \in \mathbb{R}$. A \emph{dyadic rational} is a number of the form $A / 2^T$ with $A \in \mathbb{Z}$ and $T \in \mathbb{Z}_{\ge 0}$, and a \emph{Gaussian dyadic} is an element of $\mathbb{Z}[i][1/2]$ (equivalently $\mathbb{Z}[i][1/(1+i)]$ since $(1+i)^2 = 2i$). A bit length or complexity bound is polynomial if it is bounded by a fixed polynomial in the input bit length. To avoid symbol clashes, we reserve $\Hgate, \Sgate, \Tgate$ for quantum gates in $\Ggate$ (distinct from subgroups $H$, generating sets $S$, and target shifts $S$), $I_w$ for the window integral in Section~\ref{sec:fourier}, $\Sigma_\phi$ for the squared-norm sum, and $G_{\mathrm{red}} := e(-1/8)\Hgate$ for the two-level reduction gate in Appendix~\ref{app:synthesis}; auxiliary parameters such as $B, L, M, S$ are scoped locally to each section.
+
+\emph{Oracle model and reversibility promises.} All black-box oracles used inside exact amplitude amplification (including heralded state oracles) are supplied with their exact unitary inverses. Group multiplication $(x, y) \mapsto xy$ and inversion $x \mapsto x^{-1}$ are reversible evaluations into dedicated answer registers (not irreversible in-place overwrites), and all intermediate histories required for exact reversal are preserved until uncomputation. Whenever a forward subroutine is invoked on a failed or unused branch, invalid padded inputs are routed to a fixed legal identity or zero label; an unused call to an unknown unitary state oracle may act on a fresh zero argument with its output retained in that branch's history, while controlled invocations of deterministic-output exact subroutines are implemented by executing the subroutine unconditionally on padded legal inputs, controlled-copying the deterministic classical output, and reversing---so no controlled version of an unknown state oracle is ever required. Every black-box unitary oracle has a fixed unitary completion outside its promised input domain that is inverted exactly by its supplied inverse; reverse Grover reflections may encounter workspace outside the forward promise, and exact amplification relies solely on unitarity and exact inversion, never on specific off-promise behavior. In every amplitude-amplification step, the initial-state reflection acts on the trial workspace while leaving the read-only input registers intact. A heralded orthogonal state oracle with known dyadic success mass $q \in (0, 1]$ maps $|x, 0\rangle$ to $\sqrt{q}\,|x, \psi_{x+H}, \xi, 0_{\mathrm{flag}}\rangle + |\Phi_{\mathrm{fail}}(x)\rangle$ with $\langle 0_{\mathrm{flag}} | \Phi_{\mathrm{fail}}(x)\rangle = 0$, where $|\xi\rangle$ is a normalized workspace state independent of $x$ and no input-dependent global phase appears on the success branch.
+
+\begin{lemma}[Eighth-Root Phase and Exact Gaussian-Dyadic Unit-Vector Synthesis]\label{lem:gaussian-dyadic}
+\leavevmode
+\begin{enumerate}
+\item[(i)] Over $\Ggate$, the global phase $e(1/8)I$ and its inverse $e(-1/8)I$, together with their singly controlled versions (hence the single-qubit diagonal gate $\Tgate = \mathrm{diag}(1, e(1/8))$ and its controlled versions), are implemented exactly with constant gate count via $(\Hgate\Sgate)^3 = e(1/8)I$.
+\item[(ii)] Let $v = (v_0, \dots, v_{M-1}) \in \mathbb{Z}[i][1/2]^M$ be a polynomial-length list of Gaussian dyadics of polynomial bit length satisfying $\sum_{j=0}^{M-1} |v_j|^2 \le 1$. Then there is a polynomial-time uniform circuit over $\Ggate$, acting on a data register, a success flag qubit, and clean ancillae, that maps $|0\rangle$ to
+\[
+\sum_{j=0}^{M-1} v_j |j\rangle |\mathrm{succ}\rangle |0\rangle + |\perp\rangle |\mathrm{fail}\rangle,
+\]
+where $|\mathrm{succ}\rangle = |0\rangle$ and $|\mathrm{fail}\rangle = |1\rangle$. Moreover, if the list $v = v(c)$ is computed deterministically in polynomial bit time from a classical control register $|c\rangle$, the same synthesis applies coherently controlled on $|c\rangle$ with all classical workspace cleanly uncomputed.
+\end{enumerate}
+\end{lemma}
+
+\noindent The complete elementary proof of Lemma~\ref{lem:gaussian-dyadic} is given in Appendix~\ref{app:synthesis}: direct matrix multiplication verifies $(\Hgate\Sgate)^3 = \frac{1+i}{\sqrt{2}}I = e(1/8)I$, and two-level reductions via $G_{\mathrm{red}} := e(-1/8)\Hgate = \frac{1}{1+i}\bigl(\begin{smallmatrix} 1 & 1 \\ 1 & -1 \end{smallmatrix}\bigr)$ reduce the minimal $(1+i)$-denominator exponent $k$ by~$1$ per round (compiled coherently via a fixed-schedule universal two-level gate interpreter).
+
+\begin{corollary}[Scalar Gaussian-Dyadic Block and Flagged Uniform Superposition]\label{cor:scalar-uniform}
+\leavevmode
+\begin{enumerate}
+\item[(i)] For any Gaussian dyadic $\gamma \in \mathbb{Z}[i][1/2]$ with $|\gamma| \le 1$ (either fixed or coherently computed from a classical control $|c\rangle$), there is a polynomial-size circuit over $\Ggate$ on a flag qubit and ancillary registers mapping $|0\rangle_{\mathrm{anc}} |0\rangle_{\mathrm{flag}}$ to $\gamma |0\rangle_{\mathrm{anc}} |0\rangle_{\mathrm{flag}} + |\Phi_{\mathrm{fail}}\rangle |1\rangle_{\mathrm{flag}}$ (with failure supported on an ancillary failure space).
+\item[(ii)] For any integer $N \ge 1$ of label width $w = \lceil \log_2 N \rceil$ and any precision parameter $b \ge 1$, there is a polynomial-size circuit over $\Ggate$ that prepares a flagged state whose success component is $\sqrt{u/N}\sum_{x=0}^{N-1} |x\rangle \otimes |\xi_{N, b}\rangle \otimes |\mathrm{succ}\rangle$, where $|\xi_{N, b}\rangle$ is a normalized unmeasured workspace state independent of $x$, with exact known dyadic success mass
+\[
+u := 1 - \left(1 - \frac{N}{2^w}\right)^b \ge 1 - 2^{-b}.
+\]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Part~(i) is Lemma~\ref{lem:gaussian-dyadic}(ii) with $M = 1$. For~(ii), apply $\Hgate^{\otimes (bw)}$ to prepare $b$ independent uniform $w$-bit strings, coherently locate the first string $x_j < N$, swap it into the output register while flagging success, and keep the remaining registers (and index $j$) as unmeasured work; conditioned on the first valid index $j$ and the discarded invalid prefixes, the valid output register is identically uniform on $\{0, \dots, N-1\}$ and factors cleanly from the work, with exact total success mass $u = 1 - (1 - N/2^w)^b$. Since $N > 2^{w-1}$ when $N \ge 2$ (and $N = 1$ gives $w = 0$, $u = 1$), we have $1 - N/2^w < 1/2$ and hence $u \ge 1 - 2^{-b}$.
+\end{proof}
+
+\section{Exact Joint Dyadic Fourier Block over \texorpdfstring{$\mathbb{F}_p^d$}{F\_p\^{}d}}\label{sec:fourier}
+
+The central technical obstacle to fixed-gate exact quantum algorithms for arbitrary-order abelian and solvable groups is that an exact Fourier transform modulo an odd prime $p$ requires $p$-th roots of unity outside $\mathbb{Q}(i, \sqrt{2})$, while naive entrywise approximations destroy exact cancellation on cosets and product-form approximations fail to cancel on sloped subspaces. We bypass both obstructions simultaneously by building a heralded unitary block whose entries depend \emph{solely} on the dot product $y \cdot x \bmod p$, sum to zero identically on every nontrivial character, and are exact Gaussian dyadics computable in polynomial bit time.
+
+\begin{theorem}[Exact Joint Dyadic Fourier Block]\label{thm:joint-fourier}
+Let $p$ be any prime, $d \ge 1$, $N = p^d$, and $\delta = 2^{-b}$ with integer $b \ge 3$ (so $\delta \le 1/8$). In classical deterministic time polynomial in $d, \log p, b$, one can generate a circuit over $\Ggate$ of size and qubit count polynomial in $d, \log p, b$, acting on a $d$-tuple register over $\mathbb{F}_p^d$, a distinguished clean success flag, and clean ancillae, whose unnormalized matrix on the clean success outcome (with all ancillae returned to $|0\rangle$) is
+\[
+M_{y,x} = \alpha\, \phi(y \cdot x \bmod p), \qquad x, y \in \mathbb{F}_p^d,
+\]
+where:
+\begin{enumerate}
+\item $\alpha \in \mathbb{Z}[1/2]$ is a positive dyadic rational satisfying $|\alpha\sqrt{N} - (1-\delta)| \le \delta^2$;
+\item $\phi : \mathbb{F}_p \to \mathbb{Z}[i][1/2]$ is a Gaussian-dyadic function satisfying exact zero-mean cancellation
+\[
+\sum_{t=0}^{p-1} \phi(t) = 0,
+\]
+and uniform proximity $|\phi(t) - e(t/p)| \le \delta^2$ for all $t \in \{0, \dots, p-1\}$;
+\item the squared-norm sum $\Sigma_\phi := \sum_{t=0}^{p-1} |\phi(t)|^2 \in \mathbb{Z}[1/2]$ and every value $\phi(t)$ are exact Gaussian dyadics computable in time polynomial in $d, \log p, b$. In particular, every entry satisfies $|M_{y,x}| \ge (1 - 2\delta)/\sqrt{N}$ and $\Sigma_\phi \ge p(1 - 2\delta^2)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We construct $M$ in three steps: (1)~an exponentially accurate, entrywise-computable single-prime block $B_1$ via a smooth trigonometric window on a power-of-four binary Fourier transform; (2)~its $d$-fold tensor product $B = B_1^{\otimes d}$; and (3)~an exact linear combination of unitaries (LCU) correction $M = (1-\delta)B + \delta D$.
+
+\textbf{Step 1: Windowed binary Fourier block $B_1$ of exact Gaussian-dyadic entries.}
+Let $m \ge 10$ be an integer precision parameter (chosen polynomial in $d, \log p, b$ in Step~3), and let $Q = 4^r$ be the unique power of four satisfying
+\[
+64 m p \le Q < 256 m p.
+\]
+Because $Q = 4^r$ is a square, $Q^{-1/2} = 2^{-r}$ is an exact dyadic rational. Define the smooth window $w(t) := \sin^{2m}(\pi t)$ on $[0, 1]$ (extended by $0$ outside $[0, 1]$), its $L^2$ norm squared
+\[
+I_w := \int_0^1 w(t)^2\, dt = \int_0^1 \sin^{4m}(\pi t)\, dt = \frac{\binom{4m}{2m}}{2^{4m}} \ge \frac{1}{4m + 1},
+\]
+and its Fourier transform $W(u) := \int_0^1 w(t) e(ut)\, dt$ for $u \in \mathbb{R}$. Since $w(t) = (2i)^{-2m}(e(t/2) - e(-t/2))^{2m}$, the binomial expansion expresses $w(t)$ as a trigonometric polynomial $\sum_{s=-m}^{m} c_s e(st)$ with $\sum_{|s|\le m} |c_s| = 1$. Hence $W(u) = \sum_{s=-m}^{m} c_s \int_0^1 e((u+s)t)\,dt$ is a finite sum of elementary exponentials, and integrating by parts $2m$ times (using $w^{(j)}(0) = w^{(j)}(1) = 0$ for $0 \le j \le 2m-1$ and $\|w^{(2m)}\|_\infty \le (2\pi m)^{2m}$) yields
+\[
+|W(u)| \le \min\!\left(1,\ \left(\frac{m}{|u|}\right)^{2m}\right) \qquad (u \in \mathbb{R}).
+\]
+Similarly $w(t)^2 = \sin^{4m}(\pi t)$ has all derivatives up to order $4m-1$ vanishing at $0, 1$ and Fourier transform $W_2(u) := \int_0^1 w(t)^2 e(ut)\, dt$ satisfying $|W_2(u)| \le \min(1, (2m/|u|)^{4m})$.
+
+First analyze the exact complex block before dyadic rounding. For each residue $x \in \{0, \dots, p-1\}$, define the column vector $v_x \in \mathbb{C}^Q$ supported on the progression $J_x := \{j \in \{0, \dots, Q-1\} : j \equiv x \pmod{p}\}$ with entries
+\[
+(v_x)_j := \sqrt{\frac{p}{Q I_w}}\, w\!\left(\frac{j}{Q}\right) \qquad (j \in J_x).
+\]
+Because $Q/p < 256m$, each support $J_x$ has polynomial size $|J_x| \le 256m$, and the sets $J_x$ are pairwise disjoint across $x \in \{0, \dots, p-1\}$. By Poisson summation on the lattice $(p/Q)\mathbb{Z}$ applied to $w^2(t)$,
+\[
+\|v_x\|_2^2 = \frac{p}{Q I_w}\sum_{j \in J_x} w\!\left(\frac{j}{Q}\right)^2 = \frac{1}{I_w}\sum_{\ell \in \mathbb{Z}} e\!\left(-\frac{\ell x}{p}\right) W_2\!\left(\frac{\ell Q}{p}\right).
+\]
+The $\ell = 0$ term equals $W_2(0)/I_w = 1$. Since $Q/p \ge 64m$, every $\ell \neq 0$ satisfies $2m / (|\ell| Q/p) \le 1 / (32 |\ell|)$, so the tail satisfies
+\[
+\big|\|v_x\|_2^2 - 1\big| \le \frac{2}{I_w}\sum_{\ell \ge 1} (32\ell)^{-4m} \le (4m+1) \cdot 4 \cdot 32^{-4m} \le 2^{-16m}.
+\]
+Let $\hat{v}_x := v_x / (1 + 2^{-12m})$ so that $\|\hat{v}_x\|_2 \le \sqrt{1 + 2^{-16m}} / (1 + 2^{-12m}) \le 1 - 2^{-13m}$ uniformly for all $x$ (avoiding any per-column normalization step while perturbing entries by at most $2^{-12m}$).
+
+Apply the positive binary quantum Fourier transform $(F_Q)_{k, j} = Q^{-1/2} e(kj/Q)$ to $v_x$. By Poisson summation on the progression $j \equiv x \pmod{p}$ applied to $t \mapsto w(t) e(kt)$ (which has absolutely summable Fourier series on $(p/Q)\mathbb{Z}$),
+\[
+(F_Q v_x)_k = \frac{1}{\sqrt{p I_w}}\sum_{\ell \in \mathbb{Z}} e\!\left(\frac{\ell x}{p}\right) W\!\left(k - \frac{\ell Q}{p}\right).
+\]
+For each output residue $y \in \{0, \dots, p-1\}$, define the output window set
+\[
+K_y := \left\{k \bmod Q : k \in \mathbb{Z},\ \left|k - \frac{y Q}{p}\right| \le 8m\right\} \subseteq \{0, \dots, Q-1\},
+\]
+recording the displayed integer lift $k$ nearest to $yQ/p$ (at $y = 0$, $k \in [-8m, 8m]$ wraps modulo $Q$, which leaves $e(kj/Q)$ unchanged). Since $Q/p \ge 64m > 16m + 1$, the sets $K_y$ are pairwise disjoint and each has polynomial size $|K_y| \le 16m + 1$. Define the row vector $u_y \in \mathbb{C}^Q$ supported on $K_y$ with entries
+\[
+(u_y)_k := \frac{1}{\sqrt{I_w}}\, W\!\left(k - \frac{y Q}{p}\right) \qquad (k \in K_y).
+\]
+By Parseval's identity on the shifted integer lattice $\mathbb{Z} - yQ/p$ (since $w$ is supported on $[0, 1]$),
+\[
+\sum_{k \in \mathbb{Z}} \left|W\!\left(k - \frac{yQ}{p}\right)\right|^2 = \int_0^1 |w(t)|^2\, dt = I_w.
+\]
+Hence $\|u_y\|_2 \le 1$, and the omitted tail satisfies
+\[
+1 - \|u_y\|_2^2 = \frac{1}{I_w}\sum_{|k - yQ/p| > 8m} \left|W\!\left(k - \frac{yQ}{p}\right)\right|^2 \le \frac{2}{I_w}\sum_{s \ge 8m} \left(\frac{m}{s}\right)^{4m} \le (4m+1) \cdot 8 \cdot 8^{-4m} \le 2^{-10m},
+\]
+using $\sum_{s \ge 8m} (m/s)^{4m} \le 8^{-4m} + \int_{8m}^{\infty} (m/t)^{4m}\,dt = (1 + \frac{8m}{4m-1}) 8^{-4m} < 4 \cdot 8^{-4m}$ for $m \ge 10$. Taking the inner product $\langle u_y, F_Q v_x \rangle$ (conjugating $u_y$, i.e., projecting with $u_y^\dagger$) yields
+\[
+u_y^\dagger F_Q v_x = \frac{1}{\sqrt{p}}\, e\!\left(\frac{xy}{p}\right)\,\|u_y\|_2^2 + \frac{1}{\sqrt{p}\, I_w}\sum_{k \in K_y} \overline{W\!\left(k - \frac{yQ}{p}\right)} \sum_{\ell \neq y} e\!\left(\frac{\ell x}{p}\right) W\!\left(k - \frac{\ell Q}{p}\right).
+\]
+For $k \in K_y$ and $\ell \neq y$, we have $|k - \ell Q/p| \ge |\ell - y| Q/p - 8m \ge (64|\ell - y| - 8)m \ge 56 |\ell - y| m$. Therefore the off-target sum is bounded in magnitude by
+\[
+\frac{1}{\sqrt{p}\, I_w} \cdot (16m+1) \cdot 2 \sum_{r \ge 1} (56 r)^{-2m} \le \frac{4(4m+1)(16m+1)\, 56^{-2m}}{\sqrt{p}} \le \frac{2^{-10m}}{\sqrt{p}}
+\]
+for all $m \ge 10$ (checked directly at $m = 10$ and inductively by the per-step ratio $< 2^{-10}$). Combining this with $1 - \|u_y\|_2^2 \le 2^{-10m}$ and the uniform scaling factor $(1 + 2^{-12m})^{-1}$ gives
+\[
+\left|u_y^\dagger F_Q \hat{v}_x - \frac{1}{\sqrt{p}}\, e\!\left(\frac{xy}{p}\right)\right| \le \frac{2^{-9m}}{\sqrt{p}} \qquad (x, y \in \mathbb{F}_p).
+\]
+
+Now compile this three-stage operator cleanly over $\Ggate$ with exact Gaussian-dyadic entries:
+\begin{itemize}
+\item \emph{Input encoding $V$:} Given $|x\rangle$, compute the short Gaussian-dyadic list $\tilde{v}_x$ approximating $\hat{v}_x$ on $J_x$ to coordinate error $\le 2^{-16m}$ (for each real and imaginary part before final dyadic rounding), so the total Euclidean error is at most $\sqrt{256m}\, 2^{-15m} < 2^{-13m}$ and hence $\|\tilde{v}_x\|_2 < 1$ unconditionally for all $m \ge 10$ (evaluating $w(j/Q) = \sin^{2m}(\pi j/Q)$ and $\sqrt{p/(Q I_w)}$ via argument-reduced Taylor series with $O(m + \log p)$ guard bits). Apply coherent Lemma~\ref{lem:gaussian-dyadic}(ii) controlled on $|x\rangle$ to prepare $|\tilde{v}_x\rangle$ on the offset register $q \in \{0, \dots, \lfloor (Q-1)/p \rfloor\}$ (so $j = q p + x$), then reversibly map $(x, q) \mapsto j = q p + x$ into a $(\log_2 Q + 1)$-qubit register (so the zero-amplitude tail with $j \ge Q$ is represented reversibly and routed explicitly to failure before $\widetilde{F}_Q$), erasing $x$ and $q$ by Euclidean division by $p$.
+\item \emph{Middle binary QFT $\widetilde{F}_Q$:} Run the standard $(\log_2 Q)$-qubit positive binary Fourier circuit, keeping all Hadamard gates and bit reversals exact, and replacing each diagonal controlled phase gate $\mathrm{diag}(1, e(2^{-s}))$ by a Corollary~\ref{cor:scalar-uniform}(i) scalar Gaussian-dyadic block with success amplitude $\gamma_s \in \mathbb{Z}[i][1/2]$ obtained by first shrinking $e(2^{-s})$ by $1 - 2^{-6m}$ and rounding each coordinate to error $\le 2^{-8m}$, guaranteeing $|\gamma_s| \le 1$ and $|\gamma_s - e(2^{-s})| \le 2^{-5m}$ (using an independent flag qubit per phase gate). Because each qubit undergoes exactly one Hadamard gate and all other gates are diagonal up to bit reversal, conditioned on all phase flags returning $|0\rangle$ there is a \emph{unique computational path} between any input $|j\rangle$ and output $|k\rangle$:
+\[
+(\widetilde{F}_Q)_{k, j} = Q^{-1/2} (-1)^{\sum_r j_r k_{\log_2 Q - 1 - r}} \prod_{\text{active }(r, s)} \gamma_{r, s}.
+\]
+Since $Q^{-1/2} = 2^{-\frac{1}{2}\log_2 Q}$ is dyadic, every entry $(\widetilde{F}_Q)_{k, j}$ is an exact Gaussian dyadic computable in polynomial bit time, and telescoping across the $O((\log_2 Q)^2)$ phase gates yields $|(\widetilde{F}_Q)_{k, j} - (F_Q)_{k, j}| \le Q^{-1/2} O((\log_2 Q)^2) 2^{-5m}$.
+\item \emph{Output decoding $U^\dagger$:} Reversibly test whether $k \in \bigcup_y K_y$, rejecting explicitly (flagging failure) whenever $k \notin \bigcup_y K_y$; on $k \in \bigcup_y K_y$, define the signed lift $k_{\mathrm{lift}} := k - Q$ when $k \ge Q - 8m$ and $k_{\mathrm{lift}} := k$ otherwise (the representative nearest the window center, giving a bijection onto $[-8m, Q - 8m - 1]$), compute the unique $y = \operatorname{round}(kp/Q) \bmod p$ and integer offset $o = k_{\mathrm{lift}} - \lfloor yQ/p \rfloor$ (erasing $k$ reversibly from $(y, o)$), and apply the adjoint of coherent Lemma~\ref{lem:gaussian-dyadic}(ii) controlled on $|y\rangle$ for a Gaussian-dyadic approximation $\tilde{u}_y$ of $u_y / (1 + 2^{-12m})$ with coordinate error $\le 2^{-16m}$ (for each real and imaginary part before rounding), ensuring total Euclidean error below $2^{-13m}$ and hence $\|\tilde{u}_y\|_2 < 1$ unconditionally (evaluating $W(u)$ from the finite binomial expansion of $w(t)$, where the zero-argument integral equals $1$ and every nonzero denominator satisfies $|u + s| \ge 1/(2p)$, distinguished by exact rational arithmetic since $yQ/p$ is rational). Project the offset and flag registers onto $|0\rangle$.
+\end{itemize}
+
+Let $B_1$ denote the resulting $p \times p$ unnormalized matrix on the clean all-zero flag outcome. Because $|J_x| \le 256m$ and $|K_y| \le 16m + 1$, every entry
+\[
+(B_1)_{y, x} = \sum_{k \in K_y} \sum_{j \in J_x} \overline{(\tilde{u}_y)_k}\, (\widetilde{F}_Q)_{k, j}\, (\tilde{v}_x)_j
+\]
+is an exact Gaussian dyadic computable by a polynomial double sum of at most $256m(16m+1)$ terms. Telescoping the three contractive factors (combining the $O((\log_2 Q)^2) 2^{-5m}$ phase error, the $2^{-15m}$ short-list errors, and the $2^{-9m}$ window tails) gives
+\[
+\left|(B_1)_{y, x} - \frac{1}{\sqrt{p}}\, e\!\left(\frac{xy}{p}\right)\right| \le 2^{-3m}
+\]
+for every $m \ge 100(b + d\lceil \log_2 p \rceil + 10)$.
+
+\textbf{Step 2: Tensor product $B = B_1^{\otimes d}$.}
+Apply $d$ independent copies of $B_1$ in parallel to the $d$ coordinates of $x \in \mathbb{F}_p^d$, keeping all flags distinct until the final joint success check. The resulting $N \times N$ clean success block is $B = B_1^{\otimes d}$, whose entries $B_{y, x} = \prod_{r=1}^d (B_1)_{y_r, x_r}$ are exact Gaussian dyadics computable in time polynomial in $d, m, \log p$. Since every factor has norm at most $\|B_1\| \le 1$ (and each ideal entry has modulus $p^{-1/2}$), telescoping across the $d$ coordinates yields
+\[
+\left|B_{y, x} - \frac{1}{\sqrt{N}}\, e\!\left(\frac{y \cdot x}{p}\right)\right| \le d \cdot 2^{-3m} \qquad (x, y \in \mathbb{F}_p^d).
+\]
+
+\textbf{Step 3: Exact polynomial target $M$ and exact LCU correction $D$.}
+Set $L := 2^{\lceil \log_2 N \rceil}$ (so $N \le L < 2N$ and $\log_2 L = \lceil d \log_2 p \rceil$ is polynomial in $d, \log p$) and $\eta := \delta / (100 L)$. Set $m := 100(b + d\lceil \log_2 p \rceil + 10)$, which is polynomial in $d, \log p, b$ and satisfies $d \cdot 2^{-3m} \le \eta$, so $|B_{y,x} - N^{-1/2} e(y \cdot x / p)| \le \eta$ everywhere.
+
+Next, approximate $e(t/p) = \exp(2\pi i t / p)$ for integers $0 \le t < p$ by a polynomial $P(t) = \sum_{j=0}^{K} c_j t^j$ with Gaussian-dyadic coefficients $c_j \in \mathbb{Z}[i][1/2]$ such that $|P(t) - e(t/p)| \le \min(\eta / (4p),\ \delta^2 / (2p))$ for every $0 \le t < p$. Explicitly, truncate the Maclaurin series $\sum_{j=0}^{K} (2\pi i / p)^j t^j / j!$ at degree $K = O(\log(p/\eta) + b)$ (where $(2\pi)^{K+1}/(K+1)! \le \min(\eta/(8p), \delta^2/(4p))$) and round each coefficient $(2\pi i)^j / (p^j j!)$ to a Gaussian dyadic with $O(K \log p + \log(p/\eta) + b)$ fractional bits. Define
+\[
+\phi(t) := \begin{cases} P(t) & \text{if } 1 \le t \le p - 1, \\ P(0) - \sum_{s=0}^{p-1} P(s) & \text{if } t = 0. \end{cases}
+\]
+By construction, $\sum_{t=0}^{p-1} \phi(t) = 0$ identically. Using Faulhaber's formula for the exact integer power sums $\sum_{s=0}^{p-1} s^j$ ($0 \le j \le 2K$), both $\sum_{s=0}^{p-1} P(s)$ and
+\[
+\Sigma_\phi = \sum_{t=0}^{p-1} |\phi(t)|^2 = \sum_{t=0}^{p-1} |P(t)|^2 - |P(0)|^2 + |\phi(0)|^2
+\]
+are exact Gaussian dyadics (with $\Sigma_\phi \in \mathbb{Z}[1/2]$) computed in deterministic time polynomial in $K$ and $\log p$, i.e., polynomial in $d, \log p, b$. Moreover, since $\sum_{s=0}^{p-1} e(s/p) = 0$,
+\[
+\left|\sum_{s=0}^{p-1} P(s)\right| = \left|\sum_{s=0}^{p-1} (P(s) - e(s/p))\right| \le p \cdot \min\!\left(\frac{\eta}{4p},\ \frac{\delta^2}{2p}\right) = \min\!\left(\frac{\eta}{4},\ \frac{\delta^2}{2}\right),
+\]
+and hence $|\phi(0) - e(0)| \le |P(0) - e(0)| + \min(\eta/4, \delta^2/2) \le \min(\eta/2, \delta^2)$, guaranteeing $|\phi(t) - e(t/p)| \le \min(\eta/2, \delta^2)$ for \emph{all} $0 \le t < p$ (including $t = 0$).
+
+Choose a positive dyadic $\alpha \in \mathbb{Z}[1/2]$ with $|\alpha - (1-\delta)/\sqrt{N}| \le \min(\eta, \delta^2 / \sqrt{N})$. Define $M_{y,x} := \alpha \phi(y \cdot x \bmod p)$ and
+\[
+D_{y,x} := \frac{M_{y,x} - (1-\delta) B_{y,x}}{\delta} \in \mathbb{Z}[i][1/2].
+\]
+For all $x, y \in \mathbb{F}_p^d$,
+\begin{align*}
+|M_{y,x} - (1-\delta)B_{y,x}|
+&\le \left|\alpha - \frac{1-\delta}{\sqrt{N}}\right||\phi(y \cdot x)| + \frac{1-\delta}{\sqrt{N}}|\phi(y \cdot x) - e(y \cdot x / p)| \\
+&\qquad + (1-\delta)\left|\frac{1}{\sqrt{N}} e(y \cdot x / p) - B_{y,x}\right| \\
+&\le \eta(1 + \eta) + \frac{\eta}{2} + \eta \le 3\eta = \frac{3\delta}{100 L} < \frac{\delta}{L}.
+\end{align*}
+Hence $|D_{y,x}| \le 1/L$, so $|L D_{y,x}| \le 1$ for every $x, y \in \mathbb{F}_p^d$, and $L D_{y,x}$ is an exact Gaussian dyadic computable in time polynomial in $d, \log p, b$.
+
+Reversibly convert base-$p$ tuples in $\mathbb{F}_p^d$ to consecutive binary labels in $\{0, \dots, N-1\} \subseteq \{0, \dots, L-1\}$ on both the $B$ and $D$ branches (unconverting at output). Implement $D$ cleanly over $\Ggate$ on a $w$-qubit output register ($w = \log_2 L$, padding invalid labels $y \ge N$ with $D_{y,x} = 0$):
+\begin{enumerate}
+\item Apply $\Hgate^{\otimes w}$ to an auxiliary $w$-qubit register initialized to $|0^w\rangle$, creating $L^{-1/2} \sum_{y=0}^{L-1} |y\rangle$.
+\item Conditioned on $(x, y)$, compute $L D_{y,x}$ reversibly and apply Corollary~\ref{cor:scalar-uniform}(i) to attach scalar success amplitude $L D_{y,x}$ on a clean flag qubit (zero if $y \notin \mathbb{F}_p^d$), then uncompute all temporary classical arithmetic.
+\item Apply $\Hgate^{\otimes w}$ to the input register $|x\rangle$, test that the input register equals $|0^w\rangle$ (multiplying by $L^{-1/2}$), and swap the auxiliary register $|y\rangle$ into the output register.
+\end{enumerate}
+On the clean success outcome (input returned to $|0^w\rangle$ and scalar flag $|0\rangle$), the $(y, x)$ matrix entry is $L^{-1/2} \cdot (L D_{y,x}) \cdot L^{-1/2} = D_{y,x}$ identically.
+
+Finally, combine $B$ and $D$ coherently via a $b$-qubit control register ($\delta = 2^{-b}$): apply $\Hgate^{\otimes b}$ to $|0^b\rangle$, compute the single reversible OR bit of the $b$ control qubits to separate $|0^b\rangle$ from all $2^b - 1$ nonzero basis states, executing $D$ controlled on the OR bit equalling~$0$ and executing $B$ controlled on the OR bit equalling~$1$ (then uncomputing the OR bit, padding ancilla registers so both branches share identical clean $|0\rangle$ ancilla outcomes on success), and apply $\Hgate^{\otimes b}$ back, flagging success when the control register returns to $|0^b\rangle$ and the chosen branch succeeds. The resulting unnormalized matrix on the clean success outcome is
+\[
+\frac{1}{2^b} D + \frac{2^b - 1}{2^b} B = \delta D + (1 - \delta) B = M.
+\]
+Every entry satisfies $|M_{y,x}| \ge \alpha(1 - \delta^2) \ge ((1 - \delta - \delta^2)/\sqrt{N})(1 - \delta^2) \ge (1 - 2\delta)/\sqrt{N}$ since $\delta \le 1/8$.
+\end{proof}
+
+\section{Exact Dyadic Probability Calibration and Fixed-Dimension Lattice Summation}\label{sec:calibration}
+
+We unify the exact amplitude-amplification and probability-engineering primitives used throughout the paper. Both rely on the classical observation~\cite{Gro96,BH97,MZ04,OAI26-F} that a heralded unitary circuit succeeding with probability \emph{identically} $1/4$ on YES instances and $0$ on NO instances is boosted to probability \emph{identically}~$1$ (on YES) and~$0$ (on NO) by a single Grover sign-reflection step $-U(I - 2|0\rangle\langle 0|)U^\dagger (I - 2\Pi_{\mathrm{succ}}) U$, which uses only gates from $\Ggate$ (Figure~\ref{fig:overview}(b)).
+
+\begin{lemma}[Two-Branch Exact Calibration from a Unique Verifiable Witness]\label{lem:two-branch}
+Suppose a decision/search problem has, on every YES instance, a unique valid binary witness $w \in \{0, 1\}^W$ accepted by a polynomial-size deterministic or clean deterministic-output exact quantum verifier over $\Ggate$ (rejecting all candidates on every NO instance). Suppose a polynomial-size circuit $U_1$ over $\Ggate$ runs with a fixed polynomial clock and precision schedule such that on NO its verified success probability is~$0$, and on YES every verified success outputs the unique witness $w$ with exact total verified success probability equal to a dyadic rational $s \ge 1/2$ computable (given the instance and $w$) with probability~$1$ and clean uncomputation by a polynomial-size deterministic or exact quantum subroutine over $\Ggate$. Then there is a polynomial-size circuit over $\Ggate$ that decides YES/NO with probability identically~$1$ and, on YES, outputs $w$ with probability identically~$1$ (hence also operates cleanly in superposition by copying the deterministic output and uncomputing).
+\end{lemma}
+
+\needspace{4\baselineskip}
+\begin{proof}
+Introduce an equal coin qubit (probability $1/2$ each for Branch~1 and Branch~2):
+\begin{itemize}
+\item \emph{Branch 1:} Run $U_1$. On a verified witness $w$, compute $s$ and retain success with the dyadic probability
+\[
+c := 2^{-W-2} \left\lfloor \frac{2^{W+2}}{2s} \right\rfloor \in [0, 1].
+\]
+Since $s \ge 1/2$, we have $2s \ge 1$, so $0 \le c \le 1$, and $0 \le \frac{1}{2} - s c < s \cdot 2^{-W-2} \le 2^{-W-2}$.
+\item \emph{Branch 2:} Prepare a uniform $W$-bit string $w \in \{0, 1\}^W$ via $\Hgate^{\otimes W}$, run the exact verifier, and on the unique valid $w$, compute $s$ and $c$ and retain success with the dyadic probability
+\[
+q := 2^W\!\left(\frac{1}{2} - s c\right) \in \left[0, \frac{1}{4}\right].
+\]
+\end{itemize}
+Every dyadic retention probability $A / 2^T \in [0, 1]$ is implemented exactly by preparing $T$ fair coin qubits via $\Hgate^{\otimes T}$ and testing whether the resulting $T$-bit integer is strictly less than $A$. On NO, neither branch ever passes. On YES, the total unconditional probability of flagging success (and holding the unique witness $w$) is
+\[
+\frac{1}{2} s c + \frac{1}{2} \cdot 2^{-W} \cdot 2^W\!\left(\frac{1}{2} - s c\right) = \frac{1}{4}
+\]
+identically. One standard Grover sign-reflection step boosts the success probability from $1/4$ to $\sin^2(3\arcsin(1/2)) = 1$ on YES while leaving probability~$0$ on NO. If the initial trial has only an inverse-polynomial lower bound $s \ge 1/p(n)$, running $a = \lceil p(n) \rceil$ independent parallel copies and marking success if at least one copy succeeds yields exact known-after-success dyadic probability $1 - (1 - s)^a \ge 1 - e^{-1} > 1/2$, reducing to the stated hypothesis. (Note also that Branch~1 may be a pure decision trial without outputting $w$ whenever $s$ is computable from the input alone independently of $w$, in which case the amplified good subspace is the joint success flag rather than a witness register---since the two branches hold distinct ancillary registers on success---and the amplified circuit decides YES/NO with probability~$1$; when Branch~1 outputs $w$ directly, both branches hold $w$ on the success flag and the amplified circuit both decides YES/NO and recovers $w$ with probability~$1$.)
+\end{proof}
+
+\begin{lemma}[Three-Branch Signed-Error Dyadic Calibration]\label{lem:three-branch}
+Let a YES/NO search problem admit at most one valid witness tag $w \in \{0, 1\}^W$ accepted by an exact deterministic or clean deterministic-output exact quantum verifier over $\Ggate$ (rejecting all tags on NO). Suppose a polynomial-size circuit family over $\Ggate$ (parameterized by a requested precision bit-length $P$) produces marked outputs partitioned into disjoint verified bins $a \in \{0, 1\}^A$ (each marked output determines $(w, a)$ and passes verification), with actual unconditional bin mass $P_a$ on YES satisfying an exact finite identity
+\[
+P_a = B_a + \sum_{i = 0}^{2^h - 1} E_{a, i}, \qquad |E_{a, i}| \le \varepsilon(P),
+\]
+where:
+\begin{enumerate}
+\item the bit widths $W, A, h$ are polynomial in the input size and \emph{independent} of the precision $P$, while $\varepsilon(P) \le 2^{-P}$ (after allowing polynomial slack in $P$ for any polynomial error prefactors);
+\item membership in the set of valid designated bin labels $a \in \{0, 1\}^A$ is efficiently decidable (given the input and verified tag $w$), and on every valid $(w, a)$ the reference mass $B_a \in \mathbb{Z}_{>0}[1/2]$, target dyadic mass $T_a \in \mathbb{Z}_{>0}[1/2]$, and signed dyadic discrepancy $E_{a, i} \in \mathbb{Z}[1/2]$ are computable with probability identically~$1$ (with all workspace cleanly uncomputed) by polynomial-size deterministic or clean deterministic-output exact quantum subroutines over $\Ggate$;
+\item for every designated bin $a$, $0 < T_a \le B_a / 4$, and $T_a$ is bounded below by a known inverse-exponential dyadic.
+\end{enumerate}
+Then, choosing $P$ polynomial in the input size so that a dyadic tolerance $\tau$ satisfies
+\[
+16 \cdot 2^{W + A} \tau \le 1, \qquad 4\tau < T_a, \qquad 2^h \varepsilon(P) \le \tau,
+\]
+there is a polynomial-size circuit over $\Ggate$ using branch weights $(1/2, 1/4, 1/4)$ whose total unconditional probability on YES of outputting $(w, a)$ across Branches~1 and~2 is \emph{identically} $T_a$ (and~$0$ on NO). Furthermore, if an auxiliary polynomial-size circuit over $\Ggate$ executed on Branch~3 (accepting only valid $(w, a)$ or the verified tag $w$, hence returning~$0$ on NO) supplies an additional nonnegative mass $R_3 \ge 0$ such that the combined YES mass $\sum_a T_a + R_3$ equals a fixed known inverse-polynomial dyadic $z > 0$ (independent of $w$, without requiring explicit summation of $R_3$ over $a$), then repeating $\lceil 1/z \rceil$ times and applying Lemma~\ref{lem:two-branch} decides YES/NO and recovers $w$ with probability identically~$1$.
+\end{lemma}
+
+\begin{proof}
+Choose the branch selector with exact dyadic probabilities $1/2$ (Branch~1), $1/4$ (Branch~2), and $1/4$ (Branch~3, using two fair qubits). For each verified $(w, a)$, compute a dyadic $c_a \in (0, 1]$ via the clean subroutine for $(B_a, T_a)$ by rounding $(2 T_a - 4\tau) / B_a$ downward to sufficient binary precision so that
+\[
+2\tau \le T_a - \frac{c_a B_a}{2} \le 3\tau.
+\]
+This is feasible because $0 < 4\tau < T_a \le B_a / 4$ implies $0 < (2 T_a - 4\tau)/B_a < 1/2$.
+\begin{itemize}
+\item \emph{Branch 1 (weight $1/2$):} Execute the quantum preparation. If it marks a valid bin $a$ with verified tag $w$, compute $c_a$ cleanly and retain with dyadic probability $c_a \in (0, 1]$, then uncompute all temporary registers. Its contribution to bin $(w, a)$ is $\frac{1}{2} c_a P_a = \frac{1}{2} c_a B_a + \frac{1}{2} c_a \sum_{i=0}^{2^h - 1} E_{a,i}$.
+\item \emph{Branch 2 (weight $1/4$):} Sample $(w, a, i) \in \{0,1\}^W \times \{0,1\}^A \times \{0,1\}^h$ uniformly via Hadamards, reject invalid labels or failed tag verification, and on a valid triple compute cleanly the dyadic retention probability
+\[
+p_{w, a, i} := 4 \cdot 2^{W + A + h}\!\left(2^{-h}\!\left(T_a - \frac{c_a B_a}{2}\right) - \frac{c_a E_{a, i}}{2}\right).
+\]
+Because $|E_{a, i}| \le \varepsilon(P) \le 2^{-h}\tau$ and $0 < c_a \le 1$, we have
+\[
+2^{-h}\!\left(T_a - \frac{c_a B_a}{2}\right) - \frac{c_a E_{a,i}}{2} \ge 2^{-h}(2\tau) - \frac{1}{2} 2^{-h}\tau = \frac{3}{2} 2^{-h}\tau > 0,
+\]
+and
+\[
+p_{w, a, i} \le 4 \cdot 2^{W + A + h}\!\left(2^{-h}(3\tau) + \frac{1}{2} 2^{-h}\tau\right) = 14 \cdot 2^{W + A}\tau < 16 \cdot 2^{W + A}\tau \le 1.
+\]
+Thus $p_{w, a, i}$ is a valid dyadic probability in $(0, 1)$, implemented exactly by fair coins (preserving branch-selector and retention coin histories until exact inversion), with all subroutine workspace cleanly uncomputed. Summing Branch~2 over $i \in \{0, \dots, 2^h - 1\}$ contributes
+\[
+\frac{1}{4} \cdot 2^{-(W + A + h)} \sum_{i=0}^{2^h - 1} p_{w, a, i} = \left(T_a - \frac{c_a B_a}{2}\right) - \frac{c_a}{2}\sum_{i=0}^{2^h - 1} E_{a, i}.
+\]
+\end{itemize}
+Adding Branches~1 and~2 cancels $\frac{1}{2} c_a B_a$ and $\frac{1}{2} c_a \sum_i E_{a, i}$ identically, leaving exact mass $T_a$ on bin $(w, a)$. Branch~3 adds its exact nonnegative mass $R_3$ directly via its circuit over $\Ggate$. On NO, no tag passes verification in any branch, so the success probability is identically~$0$. Because $h, W, A$ are independent of $P$, choosing $P$ to exceed $h + \lceil \log_2(1/\tau) \rceil$ plus any polynomial error-prefactor slack keeps $P$ polynomial in the input size.
+\end{proof}
+
+\begin{lemma}[Exact Polynomial-Time Lattice Summation for Unary-Degree Polynomials in Fixed Dimension]\label{lem:barvinok-sum}
+Fix an integer dimension $d \ge 1$. Let $P \subset \mathbb{R}^d$ be a bounded rational polytope given by a polynomial-bit-length system of linear inequalities, let $c_0, c_1, \dots, c_r \in \mathbb{Z}^d$ ($r \le 3$ fixed) be integer vectors, and let $q(u) = \sum_{k=0}^{D} a_k u^k \in \mathbb{Q}[u]$ be a univariate polynomial of unary degree $D$ with rational coefficients of polynomial bit length. Then the exact rational sum
+\[
+\Sigma := \sum_{a \in P \cap \mathbb{Z}^d} \left(\prod_{j=1}^{r} (\langle c_j, a \rangle + \beta_j)\right) q(\langle c_0, a \rangle + \beta_0)
+\]
+(for any rational shifts $\beta_0, \dots, \beta_r$) is computable in deterministic time polynomial in the binary encoding length of $P, c_j, \beta_j, a_k$ and in $D$ (unary).
+\end{lemma}
+
+\noindent The self-contained proof of Lemma~\ref{lem:barvinok-sum} is given in Appendix~\ref{app:synthesis}: it substitutes a $(\tau t, \tau s_j)$-scaled exponential specialization over the finite-rank truncated algebra $\mathbb{Q}[s_1,\dots,s_r]/(s_1^2,\dots,s_r^2) \otimes \mathbb{Q}[t]/(t^{D+1})$ directly into Barvinok's short rational generating function~\cite{Bar94,BW03} and extracts Laurent coefficients modulo $\tau^{D+d+r+1}$ in polynomial bit complexity.
+
+\needspace{9\baselineskip}
+\section{Exact Fixed-Gate Finite Abelian and Lattice Hidden Subgroup Problem}\label{sec:abelian}
+
+We now state and prove the full abelian and lattice hidden subgroup theorem, including both classical-label and clean or heralded orthogonal state oracles.
+
+\begin{maintheorem}[Exact Fixed-Gate Finite Abelian and $\mathbb{Z}^n$-Lattice HSP]\label{thm:1}
+Over the fixed finite gate set $\Ggate$, there is a polynomial-time uniform family of polynomial-size exact quantum circuits solving each of the following problems with probability~$1$:
+\begin{enumerate}
+\item \textnormal{(Finite-index lattice HSP on $\mathbb{Z}^n$.)} Given a unary dimension $n \ge 1$, an integer $B \ge 2$ in binary, and a polynomial-width oracle interface and coherent oracle access to a function $f$ on $\mathbb{Z}^n$ that is constant on cosets of an unknown finite-index lattice $\Lambda \le \mathbb{Z}^n$ of index $[\mathbb{Z}^n : \Lambda] < B$ and takes pairwise distinct classical labels on distinct cosets (queried on polynomial-bit integer coordinates), output the canonical Hermite normal form basis of $\Lambda$ in time polynomial in $n$, $\log B$, and the oracle query cost.
+\item \textnormal{(Explicit finite abelian HSP.)} Given an explicit finite abelian group $G = \bigoplus_{i=1}^m \mathbb{Z}/M_i\mathbb{Z}$ with arbitrary binary orders $M_i \ge 1$ and a hiding oracle $f$ on $G$ constant and distinct on cosets of an unknown subgroup $H \le G$, output a generating set of $H$ (and the canonical Smith normal form structure of $H$ and $G/H$) in time polynomial in $\sum_{i=1}^m \log(M_i + 1)$ and the oracle query cost. In particular, via Part~\textnormal{(1)}, discrete logarithms in arbitrary uniquely encoded finite abelian groups with a supplied order bound $B$ and Kitaev's abelian stabilizer problem~\cite{Kit95} with distinct classical labels lie in fixed-gate $\EQP$.
+\item \textnormal{(Clean orthogonal state oracles and heralded state oracles.)} Both \textnormal{(1)} and \textnormal{(2)} hold identically when the classical oracle is replaced by a clean reversible unitary circuit $O_f$ (with supplied inverse $O_f^\dagger$) mapping $|x, 0\rangle \mapsto |x, \psi_{x+H}\rangle$, where the unit vectors $\psi_{x+H}$ depend only on the coset $x + H$ and are pairwise orthogonal for distinct cosets. More generally, if $O_f$ is a heralded state preparation with an input-independent dyadic success probability $q \in (0, 1]$ that is supplied or computable in polynomial time (with both $q^{-1}$ and the binary bit length $\operatorname{bits}(q)$ bounded by a polynomial in the input size) producing on success identical clean normalized states $|\psi_{x+H}\rangle \otimes |\psi_{\mathrm{work}}\rangle$ on each coset and pairwise orthogonal states on distinct cosets (with $|\psi_{\mathrm{work}}\rangle$ independent of $x$), and an exact zero-error identity-coset membership test $x \in H$ is available, then the same exact algorithms succeed with probability~$1$ in polynomial time.
+\end{enumerate}
+\end{maintheorem}
+
+This resolves the fixed-gate exact complexity of the full abelian and lattice hidden subgroup problems without arbitrary-angle Fourier gates or factorization advice, extending prior fixed-gate exact results for single-element unknown-order finding~\cite[Theorem~1 and Corollary~2]{Pul26} and prime-field discrete logarithms~\cite[Theorem~1.2]{Kan26}, and removing the runtime continuous Fourier gates of~\cite[Theorem~1]{II22} and~\cite{DFZQ25}.
+
+\subsection{Exact identity-coset test for clean state oracles}\label{sec:swap-test}
+
+Before proving Parts~(1) and~(2), we verify that a clean orthogonal state oracle supplies a zero-error equality test $f(x) = f(0)$ over $\Ggate$, matching~\cite[Corollary~2]{II22} without runtime rotations.
+
+\begin{lemma}[Exact SWAP Equality Test over $\Ggate$]\label{lem:swap}
+Let $O_f$ (with inverse $O_f^\dagger$) be a clean unitary oracle mapping $|x, 0\rangle \mapsto |x, \psi_{x+H}\rangle$, where unit vectors $\psi_c$ coincide on identical cosets and are orthogonal on distinct cosets. Over $\Ggate$, for any input $x$, one decides whether $x \in H$ with probability~$1$ using $O(1)$ calls to $O_f$ and $O_f^\dagger$.
+\end{lemma}
+
+\begin{proof}
+Prepare two state registers in $|\psi_{x+H}\rangle \otimes |\psi_H\rangle$ via one call to $O_f$ on $x$ and one on~$0$. Apply a Hadamard gate $\Hgate$ to a fresh control qubit $|c\rangle$, perform a controlled swap between the two state registers (built from $\mathrm{CNOT}$ and $\mathrm{Toffoli}$ gates), and apply a second $\Hgate$ to $|c\rangle$. The probability of observing $|c\rangle = |1\rangle$ equals
+\[
+\frac{1 - |\langle \psi_{x+H}, \psi_H \rangle|^2}{2} =
+\begin{cases}
+0 & \text{if } x \in H, \\
+1/2 & \text{if } x \notin H.
+\end{cases}
+\]
+Adjoin one independent coin qubit prepared in $|+\rangle = \Hgate|0\rangle$ and mark the joint event $(c = 1 \text{ and coin} = 1)$ as success. The unconditional success probability of this unitary trial $W$ is identically~$0$ when $x \in H$ and identically~$1/4$ when $x \notin H$. Applying a single exact amplitude-amplification step $-W (I - 2|0\rangle\langle 0|) W^\dagger (I - 2\Pi_{\mathrm{good}}) W |0\rangle$ (using $O_f^\dagger$ to implement $W^\dagger$) maps success probability $1/4$ to $\sin^2(3\arcsin(1/2)) = 1$ and fixes probability~$0$ at~$0$. Measuring the marked flag decides $x \notin H$ (hence $x \in H$) with probability~$1$.
+\end{proof}
+
+\subsection{Elementary abelian dependence test on \texorpdfstring{$\mathbb{F}_p^d$}{F\_p\^{}d}}\label{sec:elem-abelian}
+
+The engine of Theorem~\ref{thm:1} is an exact incremental linear-dependence procedure over $\mathbb{F}_p^d$ driven by Theorem~\ref{thm:joint-fourier}.
+
+\begin{lemma}[Exact Elementary Abelian HSP on $\mathbb{F}_p^d$]\label{lem:elem-hsp}
+Let $p$ be a prime and $d \ge 1$. Given a hiding oracle $f$ on $\mathbb{F}_p^d$ (classical, clean orthogonal state, or heralded orthogonal state with known dyadic success mass $q \in (0, 1]$ and exact identity-coset test) hiding an unknown subspace $H \le \mathbb{F}_p^d$, there is a polynomial-time exact quantum algorithm over $\Ggate$ (in $d$, $\log p$, $q^{-1}$, $\operatorname{bits}(q)$, and oracle cost) that outputs a basis of $H$ with probability~$1$.
+\end{lemma}
+
+\begin{proof}
+We first analyze the single-sample distribution produced by Theorem~\ref{thm:joint-fourier} for an arbitrary subspace $H \le \mathbb{F}_p^k$ ($k \ge 1$, $N = p^k$) with parameters $\delta = 2^{-b} \le 2^{-4}$ and uniform-preparation error bound $2^{-b}$ (so the flagged uniform state on $\mathbb{F}_p^k$ from Corollary~\ref{cor:scalar-uniform}(ii) has exact dyadic success mass $u = 1 - (1 - N/2^{\lceil \log_2 N \rceil})^{b_u} \ge 1 - \delta$, where $b_u = b + 2$). Prepare the flagged uniform superposition over $x \in \mathbb{F}_p^k$, apply the oracle $O_f$ (with success mass $q$; take $q = 1$ for classical or clean state oracles), and apply the clean success block $M$ of Theorem~\ref{thm:joint-fourier} on the $x$-register, where $M_{y,x} = \alpha \phi(y \cdot x \bmod p)$. Conditioned on the joint success flags of uniform preparation, oracle preparation, and Theorem~\ref{thm:joint-fourier}, the unnormalized state on the output register $|y\rangle$ and label register (suppressing the input-independent factored workspace $|\psi_{\mathrm{work}}\rangle$) is
+\[
+\sqrt{\frac{u q}{N}}\, \alpha \sum_{y \in \mathbb{F}_p^k} |y\rangle \sum_{x \in \mathbb{F}_p^k} \phi(y \cdot x \bmod p)\, |\psi_{x+H}\rangle.
+\]
+Partition $\mathbb{F}_p^k$ into its $N/|H|$ cosets $x_0 + H$. Because the states $|\psi_{x_0 + H}\rangle$ coincide on each coset and are pairwise orthogonal across distinct cosets, the coefficient of $|y\rangle |\psi_{x_0+H}\rangle$ is proportional to $\sum_{h \in H} \phi(y \cdot (x_0 + h) \bmod p)$. If $y \notin H^\perp$, the linear functional $h \mapsto y \cdot h \pmod p$ is a surjective homomorphism $H \twoheadrightarrow \mathbb{F}_p$, so each residue $t \in \mathbb{F}_p$ is taken by exactly $|H|/p$ elements $h \in H$. Because $\sum_{t=0}^{p-1} \phi(t) = 0$ identically by Theorem~\ref{thm:joint-fourier}, this sum vanishes identically; hence the probability of observing any $y \notin H^\perp$ on the success branch is exactly~$0$.
+
+If $y \in H^\perp \setminus \{0\}$, then $y \cdot (x_0 + h) \equiv y \cdot x_0 \pmod p$ for all $h \in H$, so the inner sum equals $|H|\, \phi(y \cdot x_0 \bmod p)$. Moreover, the map $x_0 + H \mapsto y \cdot x_0 \pmod p$ is a surjective linear functional $\mathbb{F}_p^k / H \twoheadrightarrow \mathbb{F}_p$, so each residue $t \in \mathbb{F}_p$ occurs for exactly $N/(p|H|)$ distinct cosets $x_0 + H$. Summing squared norms over all orthogonal coset states yields the exact unconditional probability of observing any fixed nonzero $y \in H^\perp \setminus \{0\}$ together with all success flags:
+\[
+c_H = \frac{u q}{N}\, \alpha^2 \cdot |H|^2 \cdot \frac{N}{p|H|} \sum_{t=0}^{p-1} |\phi(t)|^2 = u q \alpha^2 \frac{|H|}{p}\, \Sigma_\phi,
+\]
+where $\Sigma_\phi = \sum_{t=0}^{p-1} |\phi(t)|^2$. To verify that $c_H$ is an exact dyadic rational of polynomial bit length even for arbitrary $|H|$, set $m := \lceil \log_2 N \rceil$ and note that $1 - (1 - N/2^m)^{b_u} = (N/2^m)\sum_{j=0}^{b_u-1}(1 - N/2^m)^j$ is divisible by $N = p^k$ in $\mathbb{Z}[1/2]$, so $u/N$ is a dyadic rational of bit length $O(b_u k \log p)$; writing $c_H = (u/N) q \alpha^2 |H| (N/p) \Sigma_\phi$ with $N/p = p^{k-1} \in \mathbb{Z}_{\ge 1}$ confirms dyadicity unconditionally. (In our dependence test below, $|H| = p$, so $c_H = u q \alpha^2 \Sigma_\phi$ directly.)
+
+We now construct a basis of $H$ incrementally by iterating over the standard basis $e_1, \dots, e_d$ of $\mathbb{F}_p^d$, maintaining an ordered list $(v_1, \dots, v_r)$ of vectors linearly independent modulo $H$ (initially empty, $r = 0$) together with a list of discovered generators of $H$ (initially empty). At step $i \in \{1, \dots, d\}$, we test whether $v := e_i$ lies in $\operatorname{span}_{\mathbb{F}_p}(v_1, \dots, v_r) + H$:
+\begin{itemize}
+\item \emph{Base case $r = 0$:} Test directly whether $v \in H$ using the exact identity-coset test $f(v) = f(0)$ (via direct comparison for classical oracles, Lemma~\ref{lem:swap} for clean state oracles, or the supplied test for heralded oracles). If $v \in H$, append $v$ to the basis of $H$; otherwise set $(v_1) = (v)$ and $r \leftarrow 1$.
+\item \emph{Inductive case $r \ge 1$:} Restrict $f$ along the linear map $\iota : \mathbb{F}_p^{r+1} \to \mathbb{F}_p^d$, $\iota(c_1, \dots, c_r, c_{r+1}) = \sum_{j=1}^r c_j v_j + c_{r+1} v$, and let $H_{\mathrm{res}} = \iota^{-1}(H) \le \mathbb{F}_p^{r+1}$. Because $(v_1, \dots, v_r)$ are linearly independent modulo $H$, no nonzero vector with $c_{r+1} = 0$ lies in $H_{\mathrm{res}}$. Consequently, in the NO case ($v \notin \operatorname{span}(v_1, \dots, v_r) + H$), $H_{\mathrm{res}} = \{0\}$; in the YES case, $H_{\mathrm{res}}$ is a $1$-dimensional line ($|H_{\mathrm{res}}| = p$) having a \emph{unique} normalized generator $w^* = (c_1^*, \dots, c_r^*, 1) \in \mathbb{F}_p^{r+1}$ with last coordinate~$1$, verifiable via the single identity-coset check $\iota(w^*) \in H$.
+\end{itemize}
+
+In the YES case, $|H_{\mathrm{res}}^\perp| = p^r$, and Theorem~\ref{thm:joint-fourier} with $k = r + 1$, $\delta = 2^{-4}$, and $u \ge 1 - \delta = 15/16$ satisfies $\alpha\sqrt{N} \ge 1 - \delta - \delta^2 = 239/256$ and $\Sigma_\phi = \sum_{t=0}^{p-1} |\phi(t)|^2 \ge p(1 - \delta^2)^2 = p(255/256)^2$, whence
+\[
+p^r c_{H_{\mathrm{res}}} = u q (\alpha^2 p^{r+1}) (\Sigma_\phi/p) \ge \frac{15}{16} \left(\frac{239}{256}\right)^2 \left(\frac{255}{256}\right)^2 q > \frac{3}{4}\, q.
+\]
+For every prime $p \ge 2$ and every intermediate rank $0 \le j \le r - 1$, the probability that a single fresh sample from Theorem~\ref{thm:joint-fourier} succeeds and returns a vector $y \in H_{\mathrm{res}}^\perp$ linearly independent of the $j$ vectors already collected is exactly
+\[
+\gamma_j := (p^r - p^j) c_{H_{\mathrm{res}}} = (1 - p^{j-r})(p^r c_{H_{\mathrm{res}}}) \ge \left(1 - \frac{1}{p}\right)\frac{3}{4} q \ge \frac{3}{8} q > \frac{q}{4}.
+\]
+We run $r$ successive batches of $a := \lceil 8(r+1) q^{-1} \rceil$ independent single-sample trials each. In batch $j \in \{0, \dots, r-1\}$, we keep the first successful sample $y$ linearly independent over $\mathbb{F}_p$ of the $j$ vectors kept in earlier batches; if no such sample occurs in batch $j$, the main trial marks failure. Because the $j$ already-collected vectors span a $j$-dimensional subspace of $H_{\mathrm{res}}^\perp$ of size $p^j$, the number of remaining vectors in $H_{\mathrm{res}}^\perp$ outside their span is always $p^r - p^j$ regardless of which $j$ vectors were chosen, so the batch success probability is independent of earlier outcomes and equals $1 - (1 - \gamma_j)^a$. When all $r$ batches succeed, the $r$ linearly independent vectors in $H_{\mathrm{res}}^\perp$ determine the unique $1$-dimensional kernel $H_{\mathrm{res}} = \langle w^* \rangle$ by Gaussian elimination over $\mathbb{F}_p$, and we verify $\iota(w^*) \in H$ (rejecting if verification fails or if $w^*$ has last coordinate~$0$).
+
+On NO, no vector with last coordinate~$1$ satisfies $\iota(w) \in H$, so the main trial marks success with probability~$0$. On YES, the exact unconditional success probability of the main trial is the explicitly known dyadic rational
+\[
+s = \prod_{j=0}^{r-1} \Big(1 - \big(1 - (p^r - p^j) c_{H_{\mathrm{res}}}\big)^a\Big).
+\]
+Since $(1 - \gamma_j)^a \le (1 - q/4)^{8(r+1)q^{-1}} \le e^{-2(r+1)} < \frac{1}{2(r+1)}$ for every $r \ge 1$, the union bound yields $s \ge 1 - \frac{r}{2(r+1)} > \frac{1}{2}$. Moreover, the bit length of $s$ is $O(r a \cdot \mathrm{poly}(r, \log p, \operatorname{bits}(q)))$, polynomial in the input size.
+
+We pair this main trial with the unique-certificate guess branch of bit width $w = r \lceil \log_2 p \rceil$: prepare a uniform $w$-bit string encoding $(c_1, \dots, c_r) \in \{0, \dots, 2^{\lceil \log_2 p \rceil}-1\}^r$, reject if any $c_j \ge p$, and otherwise test $\iota(c_1, \dots, c_r, 1) \in H$. On NO, this branch succeeds with probability~$0$; on YES, it succeeds with exact probability $2^{-w}$ and outputs the same unique normalized vector $w^*$. Applying Lemma~\ref{lem:two-branch} decides YES versus NO with probability~$1$, and on YES outputs the unique witness $w^*$. In the YES case we append $\iota(w^*) \in H$ to the generator list of $H$; in the NO case we append $v$ to $(v_1, \dots, v_r)$ and increment $r$. After $d$ iterations, the collected generators of $H$ are linearly independent (each has a strictly larger last nonzero coordinate in the basis $e_1, \dots, e_d$) and span a space of dimension $d - r = \dim H$, forming an exact basis of $H$.
+\end{proof}
+
+\subsection{Arbitrary finite abelian groups and unknown-period \texorpdfstring{$\mathbb{Z}^n$}{Z\^{}n}-lattices}\label{sec:unknown-period}
+
+\begin{lemma}[Exact Unknown-Period Recovery on $\mathbb{Z}$]\label{lem:unknown-period}
+Let $B = 2^n$ ($n \ge 128$) and let $f$ be a periodic hiding oracle on $\mathbb{Z}$ (classical, clean orthogonal state, or heralded orthogonal state with known dyadic success probability $q \in (0, 1]$ and exact identity-coset test) with unknown least positive period $1 \le r < B$. Over $\Ggate$, there is an exact quantum algorithm running in time polynomial in $n$, $q^{-1}$, $\operatorname{bits}(q)$, and the oracle cost that outputs $r$ with probability~$1$.
+\end{lemma}
+
+\begin{proof}
+First test whether $1$ is a period using the exact identity-coset test $f(1) = f(0)$; if so, return $r = 1$. Assume now $2 \le r < B$. Consider the order trial of~\cite[Proposition~3.1]{OAI26-F} on $Q = B^{16} = 2^{16n}$ with modular powering $|x\rangle |a^x \bmod m\rangle$ replaced by the periodic oracle $|x\rangle |\psi_{f(x)}\rangle$ (requiring the oracle success flag in the heralded case) and the modular multiple check $a^d \equiv 1 \pmod m$ replaced by the exact identity-coset test $f(d) = f(0)$. As verified in~\cite[\S\S3.2--3.4, especially (7) and (16)--(17)]{OAI26-F}, the distribution of the trial depends solely on the fact that the second-register states coincide on residue classes modulo $r$ and are pairwise orthogonal across distinct residue classes, together with exact multiple testing; in the heralded case, the input-independent preparation probability $q$ multiplies the Mode~1 mass in~\cite[(7)]{OAI26-F}, so multiplying the dyadic retention probabilities of Modes~2 and~3 in~\cite[(16)--(17)]{OAI26-F} by the known dyadic factor $q \in (0, 1]$ (preserving membership in $[0, 1]$ and dyadicity) yields an overall trial returning either no candidate or a positive multiple $d < B$ of $r$, with exact dyadic probability
+\[
+s_0 = q\, \varphi(r)\, \lambda(r) = q\, \varphi(r)\, 2^{-\lceil \log_2 r \rceil - 10}
+\]
+of outputting $d = r$.
+
+To verify that a candidate $d \in \{2, \dots, B-1\}$ is the exact least period $r$, run the exact fixed-gate factoring algorithm of~\cite[Theorem~1.1]{OAI26-F} on $d$ (used cleanly in superposition by copying its deterministic prime factorization and reversing) to obtain its complete prime factorization $d = \prod_{j=1}^t p_j^{e_j}$, check $f(d) = f(0)$, and check $f(d/p_j) \neq f(0)$ for every $1 \le j \le t$. Because $d$ is a period iff $r \mid d$, a candidate $d$ passes this test if and only if $d = r$. Moreover, upon verification we possess the prime factorization of $r$, so we compute $\varphi(r) = \prod_{j=1}^t p_j^{e_j - 1}(p_j - 1)$ and hence the exact dyadic rational $s_0$ in polynomial time.
+
+To lower-bound $s_0$, let $p_1 < p_2 < \cdots < p_t$ be the distinct prime factors of $r$. Since $2^t \le \prod_{j=1}^t p_j \le r < 2^n$, we have $t \le n - 1$ and $p_j \ge j + 1$ for every $j$, so
+\[
+\frac{\varphi(r)}{r} = \prod_{j=1}^t \left(1 - \frac{1}{p_j}\right) \ge \prod_{j=1}^t \left(1 - \frac{1}{j+1}\right) = \frac{1}{t+1} \ge \frac{1}{n}.
+\]
+Since $2^{\lceil \log_2 r \rceil} < 2r$, it follows that $s_0 > q \cdot \frac{\varphi(r)}{2048 r} \ge \frac{q}{2048 n}$. Running $a = \lceil 2048 n q^{-1} \rceil$ independent verified trials and marking success if at least one trial passes produces a verified output $r$ with exact dyadic probability $s = 1 - (1 - s_0)^a \ge 1 - e^{-1} > 1/2$, whose bit length is polynomial in $n$, $q^{-1}$, and $\operatorname{bits}(q)$. Pairing this with the unique $n$-bit guess branch for $r \in \{2, \dots, B-1\}$ (verified by the identical least-period check, which determines $s$ on success) and applying Lemma~\ref{lem:two-branch} outputs $r$ with probability~$1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:1}]
+We first prove Part~(2) (explicit finite abelian group $G = \bigoplus_{i=1}^m \mathbb{Z}/M_i\mathbb{Z}$). Write $G = \mathbb{Z}^m / \Lambda_0$ where $\Lambda_0 = \bigoplus_{i=1}^m M_i \mathbb{Z} e_i$, and let $\widetilde{H} \le \mathbb{Z}^m$ be the preimage lattice of $H$, so $\Lambda_0 \subseteq \widetilde{H} \subseteq \mathbb{Z}^m$. Maintain a known sublattice $K \le \widetilde{H}$ (initially $K = \Lambda_0$, represented by its Hermite normal form matrix) together with the prime factorization of the index $[\mathbb{Z}^m : K]$, initially obtained by factoring each $M_i$ via~\cite[Theorem~1.1]{OAI26-F} (using the empty product convention for $M_i = 1$).
+
+At each round, compute the Smith normal form of the basis matrix of $K$ in deterministic polynomial time~\cite{KB79}, yielding an explicit isomorphism $\mathbb{Z}^m / K \cong \bigoplus_{j=1}^s \mathbb{Z}/d_j\mathbb{Z}$ and explicit lifts $u_1, \dots, u_s \in \mathbb{Z}^m$ of its cyclic generators, where $d_j \mid [\mathbb{Z}^m : K]$. Because the prime factorization of $[\mathbb{Z}^m : K]$ is known, the finite set $\mathcal{P}$ of distinct prime divisors of $\prod_{j=1}^s d_j$ is known explicitly. For each prime $p \in \mathcal{P}$, the $p$-torsion subgroup $(\mathbb{Z}^m / K)[p] \cong \mathbb{F}_p^{k_p}$ is an explicit elementary abelian $p$-group generated by the lifts $(d_j/p) u_j$ over all $j$ with $p \mid d_j$. Restrict the hiding oracle $f$ to these lifts (reducing coordinates modulo $M_i$ on each query) and apply Lemma~\ref{lem:elem-hsp} to recover an exact basis of $(\widetilde{H}/K)[p]$ in polynomial time.
+
+If $(\widetilde{H}/K)[p]$ is nontrivial for some $p \in \mathcal{P}$, adjoin the lifted basis elements to $K$, recompute the Hermite normal form of the enlarged lattice $K'$~\cite{KB79}, divide $[\mathbb{Z}^m : K]$ by $p^{\dim (\widetilde{H}/K)[p]}$ (updating its prime factorization immediately), and restart the round. Since every finite nontrivial abelian group $\widetilde{H}/K$ contains an element of prime order dividing $|\mathbb{Z}^m/K|$, the algorithm terminates if and only if $K = \widetilde{H}$. Each strict enlargement divides $[\mathbb{Z}^m : K]$ by at least~$2$, so at most $\sum_{i=1}^m \log_2(M_i + 1)$ strict enlargements plus one terminal verification round occur. Reducing the final basis of $\widetilde{H}$ modulo $\Lambda_0$ produces generators of $H$, and Smith normal form gives an explicit invariant-factor decomposition of both $H$ and $G/H$. In particular, for discrete logarithms $g^x = h$ in any uniquely encoded finite abelian group of order $< B$, applying Part~(1) to $(a, b) \mapsto g^a h^{-b}$ yields the exact relation lattice, from which a lattice vector with second coordinate~$1$ is obtained via the extended Euclidean algorithm on the second coordinates of the basis (or certified not to exist if their greatest common divisor exceeds~$1$), deciding solvability and outputting $x$; for Kitaev's abelian stabilizer problem with commuting group action on a base point and distinct classical labels, applying Part~(1) to the orbit map (with index bounded by the number of possible labels) returns the exact stabilizer lattice.
+
+For Part~(1) (finite-index lattice $\Lambda \le \mathbb{Z}^n$ with $[\mathbb{Z}^n : \Lambda] < B$), pad the bound to $B' = 2^{\max(128, \lceil \log_2 B \rceil)}$. For each standard basis vector $e_i$ ($1 \le i \le n$), apply Lemma~\ref{lem:unknown-period} to the restricted periodic oracle $t \mapsto f(t e_i)$ on $\mathbb{Z}$ to recover the exact least positive period $r_i \in \{1, \dots, B'-1\}$ satisfying $r_i e_i \in \Lambda$ (such $r_i$ divides $[\mathbb{Z}^n : \Lambda] < B$). Because $\bigoplus_{i=1}^n r_i \mathbb{Z} e_i \subseteq \Lambda \subseteq \mathbb{Z}^n$, the quotient $G = \bigoplus_{i=1}^n \mathbb{Z}/r_i\mathbb{Z}$ is an explicit finite abelian group on which $f$ induces a hiding oracle for $\Lambda / \bigoplus_{i=1}^n r_i \mathbb{Z} e_i$. Applying Part~(2) recovers the exact lattice $\Lambda$ and its Hermite normal form in polynomial time. Part~(3) holds throughout because Lemma~\ref{lem:swap} supplies exact identity-coset equality in the clean state-oracle case and the heralded case assumes that test, so Lemmas~\ref{lem:elem-hsp} and~\ref{lem:unknown-period} apply uniformly to both.
+\end{proof}
+
+\needspace{9\baselineskip}
+\section{Exact Fixed-Gate Algorithms for Solvable Black-Box Groups}\label{sec:solvable}
+
+Let $G$ be a finite black-box group with unique binary encodings in $\{0, 1\}^\ell$, given by a generating set $S \subset \{0, 1\}^\ell$ and clean reversible black-box circuits for multiplication $(x, y) \mapsto xy$ and inversion $x \mapsto x^{-1}$ (with identity $1 \in \{0, 1\}^\ell$). Note that $|G| \le 2^\ell$, so every strictly ascending chain of subgroups of $G$ has length at most $\ell$.
+
+\begin{maintheorem}[Exact Fixed-Gate Solvable Black-Box Group Algorithms]\label{thm:2}
+Over the fixed finite gate set $\Ggate$, without any supplied list of primes, multiple of $|G|$, or arbitrary Fourier gate oracle, there are polynomial-time uniform exact quantum algorithms (in $\ell$, $|S|$, the sizes of all supplied subgroup-generator lists, and the group-operation cost) that with probability~$1$:
+\begin{enumerate}
+\item Recognize whether $G = \langle S \rangle$ is solvable.
+\item When $G$ is solvable, compute a prime polycyclic series $1 = K_0 \triangleleft K_1 \triangleleft \cdots \triangleleft K_h = G$ with explicit lifts $g_i \in K_i$ and prime indices $p_i = [K_i : K_{i-1}]$ ($h \le \ell$), together with the exact order $|G| = \prod_{i=1}^h p_i$.
+\item Given a solvable subgroup $K \le G_{\mathrm{amb}}$ (specified by generators inside an arbitrary uniquely encoded black-box group $G_{\mathrm{amb}}$, not necessarily solvable) and any element $z \in G_{\mathrm{amb}}$, decide membership $z \in K$ with probability~$1$, and when $z \in K$ compute the unique polycyclic normal-form coordinates $(e_1, \dots, e_h) \in \prod_{i=1}^h \{0, \dots, p_i - 1\}$ such that $z = g_h^{e_h} g_{h-1}^{e_{h-1}} \cdots g_1^{e_1}$.
+\item For solvable $G$, compute generators and prime polycyclic series for every term of the derived series $G = G^{(0)} \triangleright G^{(1)} \triangleright \cdots \triangleright G^{(d)} = \{1\}$, as well as the canonical Smith normal form structure and explicit generators of any abelian quotient $M/N$ where $N \trianglelefteq M \le G$.
+\end{enumerate}
+\end{maintheorem}
+
+This removes both the arbitrary Fourier gate oracle and the supplied prime-support integer $m$ required in~\cite[Theorem~2]{II22}, closing the model separation between strictly finitely based $\EQP$ and continuous-Fourier $\EQP$ for all listed classical-output solvable-group tasks (while replacing the unflagged uniform subgroup state of~\cite[Theorem~2(i)]{II22} by the heralded uniform preparation of Lemma~\ref{lem:polycyclic-prep}).
+
+\subsection{Prime polycyclic subgroup state preparation via controlled group shears}\label{sec:shear}
+
+The key obstacle to exact subgroup-state synthesis over a fixed finite gate set is that uniform superpositions $|K\rangle = |K|^{-1/2} \sum_{x \in K} |x\rangle$ of nontrivial odd-order subgroups cannot be prepared unflagged with probability~$1$ over $\Ggate$ with permutation group oracles (measurement probabilities lie in $\mathbb{Z}[1/2, \sqrt{2}]$---whose rational elements are dyadic---so a rational probability $1/|K|$ with odd $|K| > 1$ cannot occur, even though controlled Hadamards can produce irrational probabilities). Following Watrous's coset-amplification strategy~\cite{Wat01} and the shear mechanism of~\cite[\S4.2]{II22}, we replace exact Fourier eigenstates by the joint dyadic block of Theorem~\ref{thm:joint-fourier}, obtaining a flagged exact preparation of $|K\rangle$ whose exact dyadic success mass exceeds $3/4$ and requires no recursive membership queries (Figure~\ref{fig:shear-hierarchy}(a)).
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth, scale=0.80, transform shape]
+  \definecolor{newdark}{RGB}{18,104,58}
+  \definecolor{priorpale}{RGB}{198,234,208}
+  \definecolor{inkblue}{RGB}{24,78,150}
+  \definecolor{softblue}{RGB}{220,234,250}
+  \definecolor{softgray}{RGB}{240,242,245}
+
+  \node[anchor=west, font=\footnotesize\bfseries] at (0.0, 3.32) {(a) Non-abelian controlled group shear (Lemma~\ref{lem:polycyclic-prep}): preparing $|K_i\rangle^{\otimes(s-1)}$ from $|J\rangle^{\otimes s}$ ($J = K_{i-1} \trianglelefteq K_i$)};
+
+  \node[draw=inkblue, thick, rounded corners=4pt, fill=softblue, align=center, text width=2.9cm, inner sep=4pt] (in) at (1.55, 1.85) {\textbf{Input ($s$ copies)}\\$|J\rangle^{\otimes s}$ $+$ uniform\\$x \in \mathbb{F}_p^s$ (mass $u_i$)};
+
+  \node[draw=inkblue, thick, rounded corners=4pt, fill=white, align=center, text width=3.45cm, inner sep=4pt] (blk) at (5.60, 1.85) {\textbf{Coset shift \& Joint Block}\\$|g^{x_j} J\rangle$ ($j=1,\dots,s$), then\\Thm.~\ref{thm:joint-fourier}: $M_{y,x} = \alpha_i\phi_i(y\cdot x)$};
+
+  \node[draw=newdark, very thick, rounded corners=4pt, fill=priorpale, align=center, text width=3.75cm, inner sep=4pt] (sh) at (10.10, 1.85) {\textbf{Controlled Shear ($y \neq 0$)}\\$h_s \mapsto h_s \cdot h_1^{c_1}\cdots h_{s-1}^{c_{s-1}}$\\$(g^{\tilde{x}_s}J)w = g^{\tilde{x}_s}wJ = g^{x_s'}J$};
+
+  \node[draw=newdark, very thick, rounded corners=4pt, fill=newdark, text=white, align=center, text width=2.2cm, inner sep=4pt] (out) at (13.85, 1.85) {\textbf{Decoupled}\\$|K_i\rangle^{\otimes(s-1)}$\\$q_K \ge \frac{13}{16} > \frac{3}{4}$};
+
+  \draw[inkblue, very thick, ->] (in.east) -- (blk.west);
+  \draw[newdark, very thick, ->] (blk.east) -- (sh.west);
+  \draw[newdark, very thick, ->] (sh.east) -- (out.west);
+
+  \node[anchor=west, font=\footnotesize\bfseries] at (0.0, 0.35) {(b) Constant nesting depth $4$ in Theorem~\ref{thm:3} (normal HSP on solvable $G$; steps $i = 1,\dots,h$)};
+
+  \node[draw=black!55, thick, rounded corners=3pt, fill=softgray, align=center, text width=2.10cm, inner sep=3.5pt] (l0) at (1.18, -0.68) {\textbf{Layer 0}\\Black-box $G$\\$(xy, x^{-1})$};
+  \node[draw=inkblue, thick, rounded corners=3pt, fill=softblue, align=center, text width=2.45cm, inner sep=3.5pt] (l1) at (4.25, -0.68) {\textbf{Layer 1}\\Membership \& coord.\\in $K$ (Lem.~\ref{lem:membership})};
+  \node[draw=inkblue, thick, rounded corners=3pt, fill=softblue, align=center, text width=2.45cm, inner sep=3.5pt] (l2) at (7.50, -0.68) {\textbf{Layer 2}\\Canonical quotients\\$A, B$ (Lem.~\ref{lem:quotient-enc})};
+  \node[draw=newdark, thick, rounded corners=3pt, fill=priorpale, align=center, text width=2.55cm, inner sep=3.5pt] (l3) at (10.80, -0.68) {\textbf{Layer 3}\\$\operatorname{Inn}(A)$ \& $Z(A)$\\SLP $O(\ell^4)$ (Lem.~\ref{lem:slp-center})};
+  \node[draw=newdark, very thick, rounded corners=3pt, fill=newdark, text=white, align=center, text width=2.10cm, inner sep=3.5pt] (l4) at (13.92, -0.68) {\textbf{Layer 4}\\Abelian HSP\\on $C$ (Thm.~\ref*{thm:1})};
+
+  \draw[thick, ->] (l0.east) -- (l1.west);
+  \draw[inkblue, thick, ->] (l1.east) -- (l2.west);
+  \draw[newdark, thick, ->] (l2.east) -- (l3.west);
+  \draw[newdark, very thick, ->] (l3.east) -- (l4.west);
+\end{tikzpicture}
+\caption{Algebraic decoupling and constant-depth architecture for solvable black-box groups. \textbf{(a)}~At each polycyclic step $J = K_{i-1} \trianglelefteq K_i$, applying Theorem~\ref{thm:joint-fourier} jointly across $s$ copies followed by the controlled group shear right-multiplying $h_s$ by $w = h_1^{c_1}\cdots h_{s-1}^{c_{s-1}} \in K_i$ factors $|K_i\rangle^{\otimes(s-1)}$ out identically with zero entanglement and total dyadic success mass $q_K \ge 13/16$; exact decoupling holds even when $K_i$ is non-abelian because $J \trianglelefteq K_i$ and $K_i/J \cong \mathbb{Z}/p\mathbb{Z}$ is cyclic, with zero recursive membership calls. \textbf{(b)}~Each induction step $i$ of Theorem~\ref{thm:3} restarts solely from classical generator lists in $G$, capping subroutine nesting strictly at depth~$4$.}\label{fig:shear-hierarchy}
+\end{figure}
+
+\begin{lemma}[Heralded Exact Polycyclic State Preparation]\label{lem:polycyclic-prep}
+Given a prime polycyclic chain $1 = K_0 \triangleleft K_1 \triangleleft \cdots \triangleleft K_h = K$ ($h \le \ell$) with explicit lifts $g_i \in K_i$ and known prime orders $p_i = [K_i : K_{i-1}]$, there is a uniform polynomial-size quantum circuit $U_K$ over $\Ggate$ (constructed from the chain data alone, with zero membership subroutines) that maps $|0\rangle$ to
+\[
+U_K |0\rangle = \sqrt{q_K}\, |K\rangle \otimes |\psi_{\mathrm{work}}\rangle \otimes |0_{\mathrm{flag}}\rangle + |\Phi_{\mathrm{fail}}\rangle,
+\]
+where $|K\rangle = |K|^{-1/2} \sum_{x \in K} |x\rangle$ is the exact uniform superposition over $K$, $|\psi_{\mathrm{work}}\rangle$ is a normalized auxiliary state independent of the group element in $|K\rangle$, $\langle 0_{\mathrm{flag}} | \Phi_{\mathrm{fail}} \rangle = 0$, and $q_K > 3/4$ is an explicitly computable dyadic rational of polynomial bit length.
+\end{lemma}
+
+\begin{proof}
+If $h = 0$, set $U_K$ to prepare $|1\rangle$ with $q_K = 1$. Assume $h \ge 1$, and fix the dyadic precision parameter $\delta = 2^{-b} \le \frac{1}{32(h+1)}$ (so $\delta \le 1/64$). Initialize $h + 1$ group registers in the identity state $|1\rangle^{\otimes (h+1)} = |K_0\rangle^{\otimes (h+1)}$. We proceed inductively for $i = 1, 2, \dots, h$, maintaining at the start of step $i$ exactly $s := h + 2 - i \ge 2$ clean unentangled copies of $|J\rangle$ (where $J := K_{i-1}$) on the success flag, with accumulated exact dyadic success mass $Q_{i-1}$.
+
+At step $i$, write $p = p_i$, $g = g_i$, and $N = p^s$. Using Corollary~\ref{cor:scalar-uniform}(ii) with error bound $\delta$, prepare a flagged uniform superposition over $x = (x_1, \dots, x_s) \in \mathbb{F}_p^s$ of exact dyadic success mass $u_i \ge 1 - \delta$. For each $j = 1, \dots, s$, left-multiply the $j$-th group register by $g^{x_j}$ (implemented via reversible binary powering in $O(\log p)$ group multiplications, uncomputing temporary powers). Apply Theorem~\ref{thm:joint-fourier} with parameter $\delta$ jointly to the $x$-register, obtaining the clean success block $M_{y,x} = \alpha_i \phi_i(y \cdot x \bmod p)$. Conditioned on the success flags of the previous steps, the uniform preparation, and Theorem~\ref{thm:joint-fourier} (suppressing factored workspace), the unnormalized state on the label $|y\rangle$ and the $s$ group registers is
+\[
+\sqrt{Q_{i-1}}\, \sqrt{\frac{u_i}{N}}\, \alpha_i \sum_{y \in \mathbb{F}_p^s} \sum_{x \in \mathbb{F}_p^s} \phi_i(y \cdot x \bmod p)\, |y\rangle \bigotimes_{j=1}^s |g^{x_j} J\rangle.
+\]
+Because $K_i / J$ is cyclic of prime order $p$ generated by $gJ$, the cosets $g^0 J, g^1 J, \dots, g^{p-1} J$ are pairwise disjoint, so the product states $\bigotimes_{j=1}^s |g^{x_j} J\rangle$ are pairwise orthonormal as $x$ ranges over $\mathbb{F}_p^s$. Consequently, the exact conditional success probability of step $i$ is
+\[
+q_i = \frac{u_i}{N}\, \alpha_i^2 \sum_{y, x \in \mathbb{F}_p^s} |\phi_i(y \cdot x \bmod p)|^2 = \frac{u_i}{N}\, \alpha_i^2 \Big( N |\phi_i(0)|^2 + (N - 1)\, p^{s-1} \Sigma_{\phi_i} \Big),
+\]
+where $\Sigma_{\phi_i} = \sum_{t=0}^{p-1} |\phi_i(t)|^2$ and we used that for each of the $N - 1$ nonzero vectors $y \in \mathbb{F}_p^s \setminus \{0\}$, the linear form $x \mapsto y \cdot x \pmod p$ takes each residue $t \in \mathbb{F}_p$ exactly $N/p = p^{s-1}$ times. Because $u_i / N$ is a dyadic rational (as in Lemma~\ref{lem:elem-hsp}) and $s \ge 2$ gives $p^{s-1} \in \mathbb{Z}_{\ge 1}$, the displayed right-hand side makes it immediate that $q_i$ is an explicitly computable dyadic rational of polynomial bit length. By Theorem~\ref{thm:joint-fourier}, $\alpha_i^2 N \ge (1 - \delta - \delta^2)^2 \ge 1 - 4\delta$, $|\phi_i(0)|^2 \ge (1 - \delta^2)^2$, and $\Sigma_{\phi_i} \ge p(1 - \delta^2)^2$, so $|\phi_i(0)|^2 + \frac{N-1}{p} \Sigma_{\phi_i} \ge N(1 - \delta^2)^2 \ge N(1 - \delta)$. Since $u_i \ge 1 - \delta$, we obtain $q_i \ge (1 - \delta)(1 - 4\delta)(1 - \delta) \ge 1 - 6\delta$.
+
+We now decouple the first $s - 1$ group registers from $|y\rangle$ and the $s$-th register by a reversible controlled group shear while leaving $|y\rangle$ itself unmodified. Conditioned on $y \neq 0$:
+\begin{enumerate}
+\item Compute in scratch space the largest index $r(y) \in \{1, \dots, s\}$ with $y_{r(y)} \neq 0$, and swap the $r(y)$-th and $s$-th group registers (leaving the group registers unchanged if $r(y) = s$). Form a scratch working copy $\tilde{y} = (\tilde{y}_1, \dots, \tilde{y}_s)$ of $y$ with coordinates $r(y)$ and $s$ transposed so that $\tilde{y}_s = y_{r(y)} \neq 0$ in $\mathbb{F}_p$, while keeping the original $|y\rangle$ register untouched so the entire permutation is cleanly reversible from $|y\rangle$ alone.
+\item Compute classically in scratch space from $\tilde{y}$ the unique residues $c_j \in \{0, \dots, p-1\}$ satisfying $c_j \equiv \tilde{y}_j \tilde{y}_s^{-1} \pmod p$ for $1 \le j \le s - 1$.
+\item Apply the reversible group-register transformation
+\[
+(h_1, \dots, h_{s-1}, h_s) \longmapsto \big(h_1, \dots, h_{s-1},\; h_s \cdot h_1^{c_1} h_2^{c_2} \cdots h_{s-1}^{c_{s-1}}\big),
+\]
+implemented via $O(s \log p)$ reversible binary powerings and group multiplications (whose inverse right-multiplies the last register by $(h_1^{c_1} \cdots h_{s-1}^{c_{s-1}})^{-1}$), and uncompute $c_1, \dots, c_{s-1}$, $\tilde{y}$, and $r(y)$ cleanly from $|y\rangle$.
+\end{enumerate}
+
+We verify exact coset decoupling even when $K_i$ is non-abelian. Fix $y \neq 0$ with its associated swapped working vector $\tilde{y}$ ($\tilde{y}_s \neq 0$), and let $(\tilde{x}_1, \dots, \tilde{x}_s)$ denote the corresponding transposition of $(x_1, \dots, x_s)$ matching the swapped group registers, so $\tilde{y} \cdot \tilde{x} = y \cdot x$. Fix arbitrary elements $h_1 \in g^{\tilde{x}_1} J, \dots, h_{s-1} \in g^{\tilde{x}_{s-1}} J$, and set $w := h_1^{c_1} \cdots h_{s-1}^{c_{s-1}} \in K_i$. Because $J \trianglelefteq K_i$ is normal in $K_i$ and $K_i / J = \langle g J \rangle$ is abelian, we have $J w = w J$ and
+\[
+(g^{\tilde{x}_s} J)\, w = g^{\tilde{x}_s} w J = g^{x_s'} J, \qquad x_s' := \tilde{x}_s + \sum_{j=1}^{s-1} c_j \tilde{x}_j \pmod p.
+\]
+Right-multiplication by the fixed element $w$ is a bijection from the coset $g^{\tilde{x}_s} J$ onto the coset $g^{x_s'} J$. Hence the shear maps $\bigotimes_{j=1}^s |g^{\tilde{x}_j} J\rangle$ identically to $\big(\bigotimes_{j=1}^{s-1} |g^{\tilde{x}_j} J\rangle\big) \otimes |g^{x_s'} J\rangle$. Moreover, $y \cdot x = \tilde{y} \cdot \tilde{x} \equiv \tilde{y}_s x_s' \pmod p$ depends solely on $y$ and $x_s'$. Re-indexing the sum over $(\tilde{x}_1, \dots, \tilde{x}_{s-1}, \tilde{x}_s) \in \mathbb{F}_p^s$ by $(\tilde{x}_1, \dots, \tilde{x}_{s-1}, x_s') \in \mathbb{F}_p^s$, the component at this fixed nonzero $y$ becomes
+\begin{align*}
+\left(\sum_{\tilde{x}_1, \dots, \tilde{x}_{s-1} \in \mathbb{F}_p} \bigotimes_{j=1}^{s-1} |g^{\tilde{x}_j} J\rangle\right) &\otimes |y\rangle \otimes \left(\sum_{x_s' \in \mathbb{F}_p} \phi_i(\tilde{y}_s x_s' \bmod p)\, |g^{x_s'} J\rangle\right) \\
+&= p^{(s-1)/2}\, |K_i\rangle^{\otimes (s-1)} \otimes |y\rangle \otimes |\mathrm{res}_i(y)\rangle.
+\end{align*}
+For $y = 0$, we perform no shear; because $\phi_i(0 \cdot x) = \phi_i(0)$ is already independent of $(x_1, \dots, x_s)$, the $y = 0$ component already factors with the identical prefactor $p^{(s-1)/2}\, |K_i\rangle^{\otimes (s-1)} \otimes |0\rangle \otimes (\phi_i(0) \sqrt{p}\, |K_i\rangle)$. Summing over all $y \in \mathbb{F}_p^s$, the first $s - 1$ group registers factor out completely as $|K_i\rangle^{\otimes (s-1)}$ with zero entanglement with $|y\rangle$ or the $s$-th group register.
+
+Setting $|y\rangle$ and the $s$-th group register aside into the auxiliary workspace advances the induction to $s - 1 = h + 2 - (i + 1)$ clean copies of $|K_i\rangle$, with accumulated success probability $Q_i = Q_{i-1} q_i$. After step $h$, one clean copy of $|K_h\rangle = |K\rangle$ remains, with total exact dyadic success mass
+\[
+q_K = \prod_{i=1}^h q_i \ge (1 - 6\delta)^h \ge 1 - 6h\delta \ge 1 - \frac{6}{32} = \frac{13}{16} > \frac{3}{4}.
+\]
+The bit length of $q_K$ is bounded by the sum of the polynomial bit lengths of $q_1, \dots, q_h$, and the total gate count is polynomial in $\ell$ and the group-operation cost.
+\end{proof}
+
+\subsection{Non-circular membership, relative orders, coordinates, and solvability recognition}\label{sec:membership}
+
+\begin{lemma}[Exact Subgroup Membership, Relative Order, and Polycyclic Coordinates]\label{lem:membership}
+Given a prime polycyclic chain $1 = K_0 \triangleleft K_1 \triangleleft \cdots \triangleleft K_h = K$ inside any uniquely encoded black-box group $G_{\mathrm{amb}}$, there are polynomial-time exact quantum algorithms over $\Ggate$ that with probability~$1$:
+\begin{enumerate}
+\item \textnormal{(Membership.)} For any $z \in G_{\mathrm{amb}}$, decide whether $z \in K$.
+\item \textnormal{(Coordinates.)} For any $z \in K$, output the unique tuple $(e_1, \dots, e_h) \in \prod_{i=1}^h \{0, \dots, p_i - 1\}$ satisfying $z = g_h^{e_h} g_{h-1}^{e_{h-1}} \cdots g_1^{e_1}$.
+\item \textnormal{(Normalizer extension.)} For any $g \in G_{\mathrm{amb}}$ normalizing $K$, compute the exact order $r = \operatorname{ord}(g \bmod K)$ and refine $\langle K, g \rangle$ to a prime polycyclic chain extending that of $K$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1)~\emph{Membership.} Let $U_K$ be the circuit of Lemma~\ref{lem:polycyclic-prep} with exact dyadic success mass $q_K > 3/4$. Define the unitary trial $W_z$ as follows: apply $U_K$ to $|0_{\mathrm{orig}}\rangle$; copy the success flag onto a fresh qubit $|b_1\rangle$ ($b_1 = 1$ iff $0_{\mathrm{flag}}$ holds); left-multiply the principal group register by $z$ (applying the reversible bijection $|x\rangle \mapsto |zx\rangle$); apply $U_K^\dagger$ to all original registers while leaving $|b_1\rangle$ untouched; and mark joint success if and only if $|b_1\rangle = |1\rangle$ and every original register has returned to $|0\rangle$. Because $|\Phi_{\mathrm{fail}}\rangle$ is orthogonal to $|0_{\mathrm{flag}}\rangle$, the exact amplitude of the joint success state $|b_1 = 1\rangle |0_{\mathrm{orig}}\rangle$ is
+\[
+\langle 0_{\mathrm{orig}} | U_K^\dagger \big( \sqrt{q_K}\, |zK\rangle \otimes |\psi_{\mathrm{work}}\rangle \otimes |0_{\mathrm{flag}}\rangle \big) = q_K \langle K | zK \rangle =
+\begin{cases}
+q_K & \text{if } z \in K, \\
+0 & \text{if } z \notin K.
+\end{cases}
+\]
+Hence the unconditional success probability of $W_z$ is $s = q_K^2 > 9/16 > 1/2$ when $z \in K$, and $0$ when $z \notin K$. Because $q_K$ is an explicitly known dyadic rational, so is $s = q_K^2$. On YES ($z \in K$), the normal-form representation $z = g_h^{e_h} \cdots g_1^{e_1}$ with $0 \le e_i < p_i$ is unique: indeed $z$ belongs to a unique left coset $g_h^{e_h} K_{h-1}$, whence $g_h^{-e_h} z \in K_{h-1}$ determines $(e_{h-1}, \dots, e_1)$ inductively. Let $w = \sum_{i=1}^h \lceil \log_2 p_i \rceil$; guessing $(e_1, \dots, e_h)$ uniformly on $\{0, 1\}^w$, rejecting if any $e_i \ge p_i$, and checking $g_h^{e_h} \cdots g_1^{e_1} = z$ by binary powering succeeds with exact probability $2^{-w}$ on YES and~$0$ on NO. Applying Lemma~\ref{lem:two-branch} decides $z \in K$ with probability~$1$. Note that no membership subroutine is invoked inside $U_K$.
+
+(2)~\emph{Unique coordinates.} Given $z \in K$, we recover $e_h, e_{h-1}, \dots, e_1$ from top to bottom. At level $i$ (starting with $z_h = z \in K_h$), we have $z_i \in K_i$ and seek the unique $e_i \in \{0, \dots, p_i - 1\}$ with $g_i^{-e_i} z_i \in K_{i-1}$. Consider the heralded coset-state oracle on $\mathbb{F}_{p_i}^2$ defined by $(a, b) \mapsto L_{g_i^a z_i^b} U_{K_{i-1}} |0\rangle$, which prepares $|g_i^a z_i^b K_{i-1}\rangle \otimes |\psi_{\mathrm{work}}\rangle$ with input-independent exact dyadic success mass $q_{K_{i-1}} > 3/4$. Because $K_i / K_{i-1} = \langle g_i K_{i-1} \rangle \cong \mathbb{Z}/p_i\mathbb{Z}$ and $z_i \in g_i^{e_i} K_{i-1}$, we have $g_i^a z_i^b \in K_{i-1}$ if and only if $a + b e_i \equiv 0 \pmod{p_i}$, so this heralded oracle hides the $1$-dimensional line $\langle (-e_i \bmod p_i, 1) \rangle \le \mathbb{F}_{p_i}^2$. Part~(1) supplies the exact zero-error identity-coset test $g_i^a z_i^b \in K_{i-1}$. Applying Lemma~\ref{lem:elem-hsp} returns $(-e_i \bmod p_i, 1)$ with probability~$1$, yielding $e_i$. Setting $z_{i-1} := g_i^{-e_i} z_i \in K_{i-1}$ and repeating down to $i = 1$ recovers $(e_1, \dots, e_h)$ cleanly with no circular recursion.
+
+(3)~\emph{Relative order and refinement.} Given $g \in G_{\mathrm{amb}}$ normalizing $K$, first compute the absolute order $m = \operatorname{ord}(g) \in \{1, \dots, 2^\ell\}$ by applying Lemma~\ref{lem:unknown-period} to the periodic classical oracle $t \mapsto g^t$ on $\mathbb{Z}$ with bound $B = 2^{\max(128, \ell+1)}$. Factor $m$ completely via~\cite[Theorem~1.1]{OAI26-F} (with the empty product convention when $m = 1$). Starting with $r \leftarrow m$, while some prime factor $\ell_0 \mid r$ satisfies $g^{r/\ell_0} \in K$ (tested by Part~(1)), replace $r \leftarrow r/\ell_0$. The terminal integer $r$ is the exact order of $g$ modulo $K$, with known prime factorization $r = \prod_{j=1}^t q_j$ (listing primes with multiplicity). Setting $g^{(j)} := g^{r / (q_1 \cdots q_j)}$ for $j = 1, \dots, t$ gives an explicit prime polycyclic chain $K = L_0 \triangleleft L_1 \triangleleft \cdots \triangleleft L_t = \langle K, g \rangle$ with $L_j = \langle L_{j-1}, g^{(j)} \rangle$ and $[L_j : L_{j-1}] = q_j$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:2}]
+We implement the normal abelian layer construction of~\cite[\S4.3]{II22} using Lemma~\ref{lem:membership} in place of continuous Fourier routines. First check whether every $s \in S$ equals~$1$; if so, $G = \{1\}$ is trivially solvable. Otherwise maintain a known normal subgroup $J \trianglelefteq G$ together with its prime polycyclic chain (initially $J = \{1\}$, $h = 0$).
+
+While some generator $s \in S$ satisfies $s \notin J$ (tested by Lemma~\ref{lem:membership}(1)), initialize the restart counter $\kappa \leftarrow 0$ and the seed element $x \leftarrow s \notin J$, and execute the following inner loop:
+\begin{enumerate}
+\item Set the commuting-conjugate list $L \leftarrow [x]$, and extend $J$ to $K := \langle J, x \rangle$ with its prime polycyclic chain via Lemma~\ref{lem:membership}(3) (valid since $J \trianglelefteq G$ implies $x$ normalizes $J$).
+\item Test whether $K \trianglelefteq G$ by checking whether $g y g^{-1} \in K$ for every $g \in S$ and every $y \in L$ (using Lemma~\ref{lem:membership}(1)). Because $K$ is finite and $K = \langle J, L \rangle$ with $J \trianglelefteq G$, this holds if and only if $K \trianglelefteq G$.
+\item If $K \trianglelefteq G$, then $J \subsetneq K \trianglelefteq G$ is a strict normal enlargement with $K/J$ abelian; replace $J \leftarrow K$ (retaining its prime polycyclic chain) and return to the outer while-loop.
+\item Otherwise, let $(g, y) \in S \times L$ be the first pair with $w := g y g^{-1} \notin K$. For every $u \in L$, test whether the commutator $[w, u] = w u w^{-1} u^{-1}$ belongs to $J$ (via Lemma~\ref{lem:membership}(1)):
+\begin{itemize}
+\item \emph{Commuting case:} If $[w, u] \in J$ for all $u \in L$, then $w$ commutes with $L$ modulo $J$ and normalizes $J$, so $w$ normalizes $K = \langle J, L \rangle$. Extend $K \leftarrow \langle K, w \rangle$ with its prime polycyclic chain via Lemma~\ref{lem:membership}(3), append $w$ to $L$, and return to Step~2.
+\item \emph{Non-commuting restart:} If $[w, u] \notin J$ for some $u \in L$, increment $\kappa \leftarrow \kappa + 1$. If $\kappa > \ell$, halt and output \emph{not solvable}. Otherwise set $x \leftarrow [w, u] \notin J$ and restart from Step~1.
+\end{itemize}
+\end{enumerate}
+
+We verify exact correctness and polynomial runtime. Let $G = G^{(0)} \triangleright G^{(1)} \triangleright \cdots$ denote the derived series of $G$. Within a single outer iteration, an immediate induction on $\kappa$ shows that every element of $L$ lies in $G^{(\kappa)}$: at $\kappa = 0$, $x \in G^{(0)}$; because $G^{(\kappa)} \trianglelefteq G$, every conjugate $w = g y g^{-1}$ of $y \in L \subseteq G^{(\kappa)}$ lies in $G^{(\kappa)}$, and hence any non-commuting restart produces $x_{\mathrm{new}} = [w, u] \in [G^{(\kappa)}, G^{(\kappa)}] = G^{(\kappa+1)}$ with $x_{\mathrm{new}} \notin J$. If $G$ is solvable, then every nontrivial step of its derived series reduces the group order by at least a factor of~$2$, so $G^{(\ell)} = \{1\} \subseteq J$ (as $|G| \le 2^\ell$); thus $\kappa$ can never exceed $\ell$, and the inner loop cannot abort. Conversely, if $\kappa$ reaches $\ell + 1$, then $G^{(\ell+1)} \not\subseteq J$, so $G^{(\ell+1)} \neq \{1\}$, certifying that $G$ is not solvable. Within each fixed restart $\kappa$, every commuting extension strictly enlarges $K$ (at least doubling $|K|$), so Step~4's commuting branch executes at most $\ell$ times per restart. Likewise, every outer iteration strictly enlarges $J$ (at least doubling $|J|$), so at most $\ell$ outer iterations occur. When the outer loop terminates with $S \subseteq J$, we have $J = G$ together with a complete prime polycyclic chain of length $h \le \ell$, certifying solvability and yielding $|G| = \prod_{i=1}^h p_i$. This proves Parts~(1) and~(2).
+
+Part~(3) follows by running the identical chain-building algorithm on the generators of the solvable subgroup $K$ inside $G_{\mathrm{amb}}$ (which uses only group operations of $G_{\mathrm{amb}}$) and applying Lemma~\ref{lem:membership}(1)--(2).
+
+For Part~(4), given a solvable subgroup $M = \langle T \rangle \le G$ with known chain, we compute its commutator subgroup $M' = [M, M]$ by forming the normal closure in $M$ of the finite set $C = \{[t_1, t_2] : t_1, t_2 \in T\}$: initialize $N = \{1\}$ (empty chain), and iteratively test whether all elements of $C$ and all conjugates $t u t^{-1}$ ($t \in T$, $u$ a current generator of $N$) belong to $N$; whenever an element $w \notin N$ is found, rebuild the prime polycyclic chain of $\langle N, w \rangle$ by Part~(2) and prune its generating set to its chain generators (at most $\ell$ elements). Each enlargement at least doubles $|N|$, so the closure completes in at most $\ell$ rounds, yielding $M' = N$ and its chain. Iterating $M \leftarrow M'$ produces the entire derived series in at most $\ell$ steps. Finally, for any abelian quotient $M/N$ ($N \trianglelefteq M \le G$, supplied by generating sets and pruned to chain generating sets of size at most $\ell$ via Part~(2), writing $M = \langle m_1, \dots, m_t \rangle$ with $t \le \ell$), define the heralded coset-state oracle on $\mathbb{Z}^t$ by $(a_1, \dots, a_t) \mapsto L_{m_1^{a_1} \cdots m_t^{a_t}} U_N |0\rangle$ with exact dyadic success mass $q_N > 3/4$ and exact identity-coset test $m_1^{a_1} \cdots m_t^{a_t} \in N$ via Lemma~\ref{lem:membership}(1). Because $M/N$ is abelian of order $\le 2^\ell$, this hides the finite-index relation lattice $\Lambda \le \mathbb{Z}^t$ of index $|M/N| < 2^\ell + 1$. Applying Theorem~\ref{thm:1}(1) and~(3) with index bound $2^\ell + 1$ recovers the Hermite normal form of $\Lambda$, and Smith normal form~\cite{KB79} produces the exact invariant-factor decomposition and explicit generators of $M/N$.
+\end{proof}
+
+\needspace{9\baselineskip}
+\section{Exact Fixed-Gate Hidden Normal Subgroup Problem on Solvable Groups}\label{sec:normal-hsp}
+
+We now upgrade the bounded-error normal hidden subgroup algorithm of Ivanyos--Magniez--Santha~\cite[Theorems~7--8]{IMS01}---in the uniquely encoded solvable black-box group setting (note~\cite[Theorems~7--8]{IMS01} also handle non-unique encodings equipped with an identity-testing oracle)---to zero-error fixed-gate $\EQP$, requiring neither group operations on oracle labels nor quotient HSP oracles, while keeping subroutine nesting depth strictly constant and straight-line expression lengths polynomial.
+
+\begin{maintheorem}[Exact Fixed-Gate Normal HSP on Solvable Black-Box Groups]\label{thm:3}
+Let $G = \langle S \rangle$ be a finite solvable black-box group with unique $\ell$-bit encodings, and let $f$ be an oracle on $G$ (classical, or a clean orthogonal state oracle $O_f$ with inverse $O_f^\dagger$) hiding an unknown normal subgroup $H \trianglelefteq G$. Over the fixed finite gate set $\Ggate$, there is a polynomial-time uniform exact quantum algorithm (in $\ell$, $|S|$, and oracle/group-operation cost) that outputs a generating set (and prime polycyclic chain) of $H$ with probability~$1$.
+\end{maintheorem}
+
+\subsection{Canonical quotient encodings and polynomial straight-line program tracking}\label{sec:quotient-slp}
+
+\begin{lemma}[Canonical Quotient Operations and Non-Nested Composition]\label{lem:quotient-enc}
+Let $J \trianglelefteq K \le G$ be subgroups of a uniquely encoded solvable black-box group $G$, given by a prime polycyclic chain $1 = K_0 \triangleleft \cdots \triangleleft K_r = J \triangleleft K_{r+1} \triangleleft \cdots \triangleleft K_m = K$ with lifts $g_1, \dots, g_m$ and prime indices $p_1, \dots, p_m$. Then the quotient $B = K/J$ admits a unique binary encoding of length $O(\ell)$ (namely, the upper normal-form coordinates $(e_{r+1}, \dots, e_m) \in \prod_{i=r+1}^m \{0, \dots, p_i - 1\}$ representing the coset $g_m^{e_m} \cdots g_{r+1}^{e_{r+1}} J$) such that multiplication and inversion in $B$ are implemented cleanly and deterministically over $\Ggate$ with probability~$1$ in polynomial time using one invocation of Lemma~\ref{lem:membership}(2) on $K$ (together with its inverse for uncomputation) and group operations in $G$.
+\end{lemma}
+
+\begin{proof}
+Every coset in $B = K/J$ contains a unique representative of the form $\mathrm{lift}(e_{r+1}, \dots, e_m) := g_m^{e_m} \cdots g_{r+1}^{e_{r+1}} \in K$, because any $x \in K$ has a unique normal form $x = g_m^{e_m} \cdots g_{r+1}^{e_{r+1}} \cdot y$ with $y \in J = K_r$. To multiply two encoded cosets $c_1, c_2 \in B$, compute their lifts $x_1 = \mathrm{lift}(c_1)$ and $x_2 = \mathrm{lift}(c_2)$ by binary powering in $G$, compute $x_1 x_2 \in K$ in $G$, invoke the exact coordinate algorithm of Lemma~\ref{lem:membership}(2) on $K$ to obtain the unique full coordinates $(e_1, \dots, e_m)$ of $x_1 x_2$, copy the upper coordinates $(e_{r+1}, \dots, e_m)$ to the output register, and uncompute all intermediate work by reversing the exact coordinate circuit and binary powerings. Inversion $c \mapsto c^{-1}$ is identical, applying inversion in $G$ to $\mathrm{lift}(c)$. Because Lemma~\ref{lem:membership}(2) succeeds with probability~$1$ and produces a deterministic classical output, copying and reversing leaves all ancillas cleanly in $|0\rangle$.
+\end{proof}
+
+\begin{lemma}[Shared-DAG Straight-Line Lifting and Exact Presentation of $Z(A)$]\label{lem:slp-center}
+Let $A$ be a finite solvable group of order $|A| \le 2^\ell$ with unique $O(\ell)$-bit encodings, given by a prime polycyclic chain generating set $T = \{a_1, \dots, a_s\}$ ($s \le \ell$, prime indices $p_1', \dots, p_s'$) such that every element $y \in A$ has unique normal form $y = a_s^{e_s} \cdots a_1^{e_1}$ ($0 \le e_k < p_k'$), whose coordinates $(e_1, \dots, e_s)$ are either directly encoded (as in Lemma~\ref{lem:quotient-enc}) or computable cleanly in polynomial time by Lemma~\ref{lem:membership}(2). Let $\operatorname{Inn}(A) \le \operatorname{Aut}(A)$ be the inner automorphism group of $A$, generated by $\tau_k = \operatorname{conj}(a_k)$ ($1 \le k \le s$), where each $\alpha \in \operatorname{Aut}(A)$ is uniquely encoded as the ordered pair of tuples $\big((\alpha(a_1), \dots, \alpha(a_s)),\; (\alpha^{-1}(a_1), \dots, \alpha^{-1}(a_s))\big)$. Then over $\Ggate$, in polynomial time with probability~$1$:
+\begin{enumerate}
+\item For any $\beta \in \operatorname{Aut}(A)$ (encoded in the same format), one decides whether $\beta \in \operatorname{Inn}(A)$, and when $\beta \in \operatorname{Inn}(A)$ outputs an explicit element $a \in A$ with $\operatorname{conj}(a) = \beta$.
+\item One computes an explicit generating set of size $O(\ell^2)$ for the center $Z(A) = \ker(A \to \operatorname{Inn}(A))$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First verify that $\operatorname{Aut}(A)$ with the stated forward-and-inverse tuple encoding supports clean polynomial-time black-box group operations. To evaluate $\alpha \circ \beta$ on $a_k$, obtain the unique normal-form coordinates $(e_1, \dots, e_s)$ of $\beta(a_k)$ in $A$ (read directly off the canonical quotient encoding when $A$ is encoded via Lemma~\ref{lem:quotient-enc}, or computed cleanly by Lemma~\ref{lem:membership}(2)) and evaluate $\alpha(a_s)^{e_s} \cdots \alpha(a_1)^{e_1}$ by binary powering in $A$; perform the analogous evaluation for $(\alpha \circ \beta)^{-1} = \beta^{-1} \circ \alpha^{-1}$ using the inverse tuples, and uncompute temporary coordinates. Inversion in $\operatorname{Aut}(A)$ simply swaps the forward and inverse tuples. Equality of tuples is exact equality of automorphisms because $T$ generates $A$.
+
+Although each encoded element of $\operatorname{Aut}(A)$ occupies $O(\ell^2)$ bits, the subgroup $\operatorname{Inn}(A) \cong A / Z(A)$ has order at most $|A| \le 2^\ell$, so every strictly ascending chain in $\operatorname{Inn}(A)$ has length at most $\ell$. Now run the solvable chain-building algorithm of Theorem~\ref{thm:2}(2) on the subgroup $\operatorname{Inn}(A) = \langle \tau_1, \dots, \tau_s \rangle$ inside $\operatorname{Aut}(A)$, maintaining simultaneously a classical \emph{shared straight-line program (directed acyclic graph, DAG)} tracking only the classical chain generators and their classical ancestor elements constructed by the outer algorithm in terms of $\tau_1, \dots, \tau_s$ (not internal operations inside quantum membership or order-finding subroutines):
+\begin{itemize}
+\item The input nodes are $\tau_1, \dots, \tau_s$.
+\item Every time the outer chain-building loop records a new classical conjugate $g y g^{-1}$ or commutator $[w, u]$ of already-tracked elements, append $O(1)$ new DAG nodes pointing to the existing nodes.
+\item Every time Lemma~\ref{lem:membership}(3) refines a cyclic extension $\langle K, w \rangle$ of relative order $r = \prod_{j=1}^t q_j$ into prime-index chain generators $w^{(j)} = w^{r / (q_1 \cdots q_j)}$ ($1 \le j \le t$), append $O(\log(r+1))$ squaring-and-multiplication DAG nodes per prime factor $q_j$.
+\end{itemize}
+
+Because Theorem~\ref{thm:2}(2) executes at most $\ell$ outer layers and at most $\ell$ restarts per layer, and within any single restart the product of all relative orders across all commuting enlargements divides $|\operatorname{Inn}(A)| \le 2^\ell$ (so the total number $t_{\mathrm{tot}}$ of prime factors refined across the entire restart satisfies $t_{\mathrm{tot}} \le \ell$), each restart appends at most $O(\ell^2)$ DAG nodes (and at most $O(\ell^3)$ even without summing the log indices). Over all at most $\ell$ outer layers and $\ell$ restarts per layer, the total number of nodes in the shared SLP DAG is $O(\ell^4)$---strictly polynomial in $\ell$, with zero exponential word-length blowup. Evaluating this shared DAG once in $A$ (substituting $a_k \in A$ at input node $\tau_k$ and performing one group multiplication/inversion in $A$ per internal node) takes $O(\ell^4)$ group operations in $A$ and produces an explicit lift $u_j \in A$ for every generator $\bar{u}_j$ of the resulting prime polycyclic chain $1 = I_0 \triangleleft I_1 \triangleleft \cdots \triangleleft I_r = \operatorname{Inn}(A)$ (with prime indices $q_1, \dots, q_r$ and $r \le \ell$).
+
+For Part~(1), decide $\beta \in \operatorname{Inn}(A)$ by Lemma~\ref{lem:membership}(1) on $\operatorname{Inn}(A)$. If $\beta \in \operatorname{Inn}(A)$, compute its unique polycyclic coordinates $(d_1, \dots, d_r)$ with $\beta = \bar{u}_r^{d_r} \cdots \bar{u}_1^{d_1}$ via Lemma~\ref{lem:membership}(2), and output $a := u_r^{d_r} \cdots u_1^{d_1} \in A$ (computed by binary powering in $A$). Since $x \mapsto \operatorname{conj}(x)$ is a homomorphism $A \to \operatorname{Inn}(A)$ sending $u_j \mapsto \bar{u}_j$, we have $\operatorname{conj}(a) = \beta$.
+
+For Part~(2), for every element $\gamma \in \operatorname{Inn}(A)$, write $\mathrm{lift}(\gamma) := u_r^{d_r} \cdots u_1^{d_1} \in A$ where $(d_1, \dots, d_r)$ are the unique coordinates of $\gamma$ in the chain of $\operatorname{Inn}(A)$ (computed by Lemma~\ref{lem:membership}(2)). Form the explicit finite set $R_{\mathrm{pres}} \subset A$ of size at most $r + 2\binom{r}{2} + s = O(\ell^2)$ consisting of:
+\begin{itemize}
+\item \emph{Power relators:} $u_i^{q_i}\, \mathrm{lift}(\bar{u}_i^{q_i})^{-1}$ for $1 \le i \le r$;
+\item \emph{Two-sided conjugation relators:} $u_j u_i u_j^{-1}\, \mathrm{lift}(\bar{u}_j \bar{u}_i \bar{u}_j^{-1})^{-1}$ and $u_j^{-1} u_i u_j\, \mathrm{lift}(\bar{u}_j^{-1} \bar{u}_i \bar{u}_j)^{-1}$ for $1 \le i < j \le r$;
+\item \emph{Generator-to-chain relators:} $a_k\, \mathrm{lift}(\tau_k)^{-1}$ for $1 \le k \le s$.
+\end{itemize}
+We prove that $Z_0 := \langle R_{\mathrm{pres}} \rangle$ equals $Z(A)$ identically. Every element of $R_{\mathrm{pres}}$ maps to the identity in $\operatorname{Inn}(A)$, so $R_{\mathrm{pres}} \subseteq \ker(A \to \operatorname{Inn}(A)) = Z(A)$, whence $Z_0 \le Z(A)$. Because $Z(A)$ is central in $A$, every subgroup of $Z(A)$ is normal in $A$; in particular, $Z_0 \trianglelefteq A$ (requiring no normal closure). Consider the quotient $Q := A / Z_0$, and let $\tilde{u}_1, \dots, \tilde{u}_r \in Q$ be the images of $u_1, \dots, u_r$. By the generator-to-chain relators, every generator $a_k Z_0$ lies in $\langle \tilde{u}_1, \dots, \tilde{u}_r \rangle$, so $Q = \langle \tilde{u}_1, \dots, \tilde{u}_r \rangle$. Set $Q_j := \langle \tilde{u}_1, \dots, \tilde{u}_j \rangle$ for $0 \le j \le r$ ($Q_0 = \{1\}$). Because $\bar{u}_j \bar{u}_i \bar{u}_j^{-1}, \bar{u}_j^{-1} \bar{u}_i \bar{u}_j \in I_{j-1}$ for all $i < j$, their lifts lie in $\langle u_1, \dots, u_{j-1} \rangle$, so the two-sided conjugation relators give $\tilde{u}_j Q_{j-1} \tilde{u}_j^{-1} \subseteq Q_{j-1}$ and $\tilde{u}_j^{-1} Q_{j-1} \tilde{u}_j \subseteq Q_{j-1}$, proving $Q_{j-1} \trianglelefteq Q_j$. Likewise, $\bar{u}_j^{q_j} \in I_{j-1}$ implies $\tilde{u}_j^{q_j} \in Q_{j-1}$ by the power relators, whence $[Q_j : Q_{j-1}] \le q_j$. Inductively,
+\[
+|A / Z_0| = |Q| \le \prod_{j=1}^r q_j = |\operatorname{Inn}(A)| = |A / Z(A)|.
+\]
+Since $Z_0 \le Z(A)$ implies $|A / Z_0| \ge |A / Z(A)|$, we conclude $|Z_0| = |Z(A)|$ and therefore $Z_0 = Z(A)$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:3}}{Theorem 3}}\label{sec:pf-thm3}
+
+\begin{proof}[Proof of Theorem~\ref{thm:3}]
+First compute a prime polycyclic series $1 = K_0 \triangleleft K_1 \triangleleft \cdots \triangleleft K_h = G$ ($h \le \ell$) with explicit lifts $t_1, \dots, t_h$ and prime indices $p_i = [K_i : K_{i-1}]$ using Theorem~\ref{thm:2}(2). We proceed by induction on $i = 0, 1, \dots, h$, maintaining at step $i$ an explicit prime polycyclic chain (with at most $\ell$ generators in $G$) for the intersection $J_i := H \cap K_i$. For $i = 0$, $J_0 = \{1\}$ has the empty chain.
+
+Assume now $1 \le i \le h$ and we possess a prime polycyclic chain for $J := H \cap K_{i-1}$. Write $N := K_{i-1}$, $K := K_i = \langle N, t \rangle$ with $t := t_i$, and $p := p_i = [K : N]$. Because $H \trianglelefteq G$ and $N \trianglelefteq K$, the subgroup $J = H \cap N$ is normal in $K$. Define the quotients $B := K / J$ and $A := N / J \trianglelefteq B$, and let $L := (H \cap K)/J \trianglelefteq B$. Observe the structural constraint on $L$:
+\begin{itemize}
+\item $L \cap A = (H \cap K \cap N)/J = (H \cap N)/J = \{1\}$.
+\item Since both $A$ and $L$ are normal in $B$, their commutator satisfies $[A, L] \subseteq A \cap L = \{1\}$, so $L \le C_B(A)$ centralizes $A$.
+\item Because $[B : A] = [K : N] = p$ is prime and $L \cap A = \{1\}$, either $L = \{1\}$ or $|L| = p$, in which case $B = A \times L$ and $L$ is generated by a unique element of the form $a^{-1} \bar{t}$ for some $a \in A$ (where $\bar{t} := tJ \in B$). In the latter case, conjugation by $\bar{t}$ on $A$ coincides with left conjugation by $a \in A$, i.e., $\operatorname{conj}_B(\bar{t})|_A \in \operatorname{Inn}(A)$.
+\end{itemize}
+
+We compute $L$---and hence $J_i = H \cap K$---in four deterministic-output polynomial-time steps:
+\begin{enumerate}
+\item \emph{Canonical chain through $J$.} Starting from the known prime polycyclic chain of $J$, iterate through the generators $t_1, \dots, t_i$ of $K$: for each $t_j$, test membership in the current subgroup via Lemma~\ref{lem:membership}(1); if $t_j$ already belongs to the current subgroup, skip it; otherwise, because the current subgroup equals $J K_{j-1}$, which is normalized by $t_j$ with index dividing the prime $p_j$, its relative order modulo the current subgroup is exactly $p_j$, so adjoin $t_j$ with index $p_j$. This yields a prime polycyclic chain $1 = M_0 \triangleleft \cdots \triangleleft M_r = J \triangleleft M_{r+1} \triangleleft \cdots \triangleleft M_m = K$ with successive lifts $g_1, \dots, g_m$ and $M_{m-1} = N$ (since $t \notin J N = N$ as $[K : N] = p$). By Lemma~\ref{lem:quotient-enc}, this equips $A = N/J$ and $B = K/J$ with unique $O(\ell)$-bit encodings (with $|A| \le 2^\ell$) and clean exact group operations, using only the known chain of $J$ and original group operations of $G$. Moreover, the chain lifts $g_{r+1} J, \dots, g_{m-1} J$ form a prime polycyclic generating set $T$ of $A$ of size $s \le \ell$.
+\item \emph{Inner automorphism test.} Compute the automorphism $\beta := \operatorname{conj}_B(\bar{t})|_A \in \operatorname{Aut}(A)$ by evaluating $\bar{t} a_k \bar{t}^{-1}$ and $\bar{t}^{-1} a_k \bar{t}$ in $B$ for each $a_k \in T$. Apply Lemma~\ref{lem:slp-center}(1) to test whether $\beta \in \operatorname{Inn}(A)$. If $\beta \notin \operatorname{Inn}(A)$, then $L = \{1\}$ by the structural constraint above, so set $J_i := J$ and advance to step $i + 1$.
+\item \emph{Centralizer abelianization.} If $\beta \in \operatorname{Inn}(A)$, Lemma~\ref{lem:slp-center}(1) returns an explicit element $a \in A$ with $\operatorname{conj}_A(a) = \beta$. Set $z := a^{-1} \bar{t} \in B$. Then $z$ centralizes $A$ and generates $B/A$, so $z^p \in A \cap C_B(A) = Z(A)$. Apply Lemma~\ref{lem:slp-center}(2) to obtain an explicit generating set $\{c_1, \dots, c_q\}$ ($q = O(\ell^2)$) for $Z(A)$. Because $z$ centralizes $A$ and $Z(A)$ is central in $A$, the subgroup $C := \langle z, c_1, \dots, c_q \rangle = C_B(A) \le B$ is \emph{abelian} and satisfies $L \le C$ (indeed, any element of $C_B(A)$ lies in $z^e A$ for some $e$, hence in $z^e Z(A) \subseteq C$).
+\item \emph{Abelian HSP recovery of $L$.} Let $\hat{z}, \hat{c}_1, \dots, \hat{c}_q \in K$ be the canonical lifts of $z, c_1, \dots, c_q$ in $G$ (via Lemma~\ref{lem:quotient-enc}). Define the hiding oracle $\tilde{f}$ on $\mathbb{Z}^{q+1}$ by
+\[
+\tilde{f}(d_0, d_1, \dots, d_q) := f\big(\hat{z}^{d_0} \hat{c}_1^{d_1} \cdots \hat{c}_q^{d_q}\big),
+\]
+evaluated by binary powering in $G$ and a single direct query to the original oracle $f$ (uncomputing the product). Because $J \subseteq H$ and $C = C_B(A)$ is abelian of order $\le |G| \le 2^\ell$, the map $\pi : \mathbb{Z}^{q+1} \to C \twoheadrightarrow C / L$ is a homomorphism whose kernel $\Lambda \le \mathbb{Z}^{q+1}$ has index $[C : L] \le 2^\ell$, and $\tilde{f}$ is constant and pairwise distinct (or produces identical vs.\ orthogonal clean unit states) on cosets of $\Lambda$. Applying Theorem~\ref{thm:1}(1) and~(3) with bound $B_0 = 2^\ell + 1$ recovers the Hermite normal form basis of $\Lambda$ with probability~$1$. Evaluating $\hat{z}^{d_0} \hat{c}_1^{d_1} \cdots \hat{c}_q^{d_q} \in K$ on each basis vector of $\Lambda$ produces explicit elements of $H \cap K$ whose images generate $L = (H \cap K)/J$; adjoining them to the generators of $J$ generates $J_i = H \cap K$. Finally, run Theorem~\ref{thm:2}(2) on these generators of $J_i$ directly inside $G$ to obtain a pruned prime polycyclic chain for $J_i$ of length at most $\ell$, and advance to step $i + 1$.
+\end{enumerate}
+
+\emph{Complexity and constant nesting depth.} Every induction step $i \in \{1, \dots, h\}$ starts solely from classical generator lists in $G$ and never nests prior HSP circuits. Within each step, the subroutine hierarchy has strictly constant depth four (Figure~\ref{fig:shear-hierarchy}(b)): original group operations in $G$ (Layer~0), exact membership and coordinates in $K$ via Lemma~\ref{lem:membership} (Layer~1), quotient operations in $A, B$ via Lemma~\ref{lem:quotient-enc} (Layer~2), automorphism operations in $\operatorname{Aut}(A)$ and solvable chain/SLP routines on $\operatorname{Inn}(A)$ via Lemma~\ref{lem:slp-center} (Layer~3), followed by one call to Theorem~\ref{thm:1} directly querying $f$ in $G$ (Layer~4). Each layer incurs only a polynomial overhead in $\ell$, and $h \le \ell$, so the entire circuit family over $\Ggate$ has polynomial size and depth and outputs an exact prime polycyclic chain of $H = J_h$ with probability~$1$.
+\end{proof}
+
+\needspace{9\baselineskip}
+\section{Exact Real-Quadratic Periods, Pell's Equation, and Principal Ideal Problem}\label{sec:pell}
+
+\begin{maintheorem}[Exact Fixed-Gate Period and Shift Recovery in Real Quadratic Orders]\label{thm:4}
+Let $\mathcal{O}$ be a real quadratic order of positive nonsquare discriminant $\Delta$, with ordered embeddings $v \mapsto (v_1, v_2)$. There are uniform exact polynomial-time algorithms over $\Ggate$ for the following tasks:
+\begin{enumerate}
+\item Find the fundamental unit $\epsilon$ (in compact power-product representation) with $\epsilon_1 > 1$ and least positive $R = \log \epsilon_1$, and give $R$ within $2^{-n}$ for any requested unary $n$.
+\item Decide whether a given nonzero invertible fractional ideal $I$ is principal and, if so, return a compact generator.
+\item For every positive nonsquare integer $D$, find the fundamental positive solution of $X^2 - D Y^2 = 1$ in compact representation.
+\end{enumerate}
+\end{maintheorem}
+
+An exact algebraic output is a compact product of polynomially many binary quadratic-field elements of polynomial bit length raised to signed binary integer powers of polynomial bit length. In Part~(3), the product represents $X + Y\sqrt{D}$. This output convention is essential since writing the coefficients in full can take exponential time. The period and shift in Theorem~\ref{thm:4} are those of the quadratic ideal infrastructure in Hallgren's algorithms~\cite{Hal07}. The proof uses a coherent representation of short arcs for which even the small errors in individual inner products are accounted for identically to zero via Lemmas~\ref{lem:three-branch} and~\ref{lem:barvinok-sum}.
+
+\subsection{Compact reduction}\label{sec:compact-red}
+
+Write $N(I) > 0$ for the covolume ratio of $I$ to $\mathcal{O}$, and $Nv = v_1 v_2$. Define
+\[
+\sigma(v) = \log(|v_1|/\sqrt{|Nv|}), \qquad
+\lambda_I(v) = \log(|v_1|/\sqrt{N(I)}), \qquad
+\Lambda(I, t) = \operatorname{diag}(e^{-t}, e^t) I / \sqrt{N(I)}
+\]
+using the two real embeddings. The change $(I, t) \mapsto (v^{-1} I, t - \sigma(v))$ preserves the lattice up to coordinate signs. Multiplication of pairs multiplies the ideals and adds the real coordinates. Norms of invertible ideals multiply, as follows by local principality. Units act by translations through $R\mathbb{Z}$. Use scaled coordinates $s = C t$ and circumference $\rho = C R$, with $C = 4096$.
+
+The unit theorem in a real quadratic order gives the infinite cyclic logarithm lattice. The trace and norm of a unit give $\epsilon_1 \ge (1 + \sqrt{5})/2$, so $\rho > 1000$. A binary upper bound for $\rho$ of polynomial bit length follows directly from continued fractions. Indeed $\mathbb{Z}[\sqrt{\Delta}] \subset \mathcal{O}$. For $\sqrt{\Delta}$ the reduced complete quotients have the form $(\sqrt{\Delta} + u)/v$ with integers $1 \le u < \sqrt{\Delta}$, $1 \le v \le 2\sqrt{\Delta}$. There are at most $2\Delta$ such integer pairs $(u, v)$, so the continued-fraction period length is at most $2\Delta$; each partial quotient is at most $2\sqrt{\Delta} + 1$, and at most two periods give a Pell unit. From the convergent recurrence $p_{k+1} = a_{k+1} p_k + p_{k-1} \le (2\sqrt{\Delta} + 2) p_k$, the fundamental unit satisfies $\epsilon_1 \le (2\sqrt{\Delta} + 2)^{4\Delta}$ and hence $\rho = 4096 \log \epsilon_1 \le 4096 \cdot 4\Delta \log(2\sqrt{\Delta} + 2) < 2^{50} \Delta^4$. Only the polynomial bit length and a computable upper bound matter.
+
+The determinant of $\Lambda(I, t)$ is $\sqrt{\Delta}$. A nonzero vector from $v \in I$ has squared length at least $2 |Nv| / N(I) \ge 2$, since $|Nv|/N(I) = [I : v\mathcal{O}]$. By the planar lattice bound a shortest vector has length at most $2\Delta^{1/4}$. If $v$ has length at most a fixed multiple of the minimum, then $J = v^{-1} I$ contains the order with index $[J : \mathcal{O}] = [I : v\mathcal{O}] = O(\sqrt{\Delta})$. Thus $J$ has a short canonical rational Hermite basis in the fixed integral basis, since
+\[
+\mathcal{O} \subseteq J \subseteq [J : \mathcal{O}]^{-1} \mathcal{O}.
+\]
+The two absolute scaled coordinates of $v$ have product at least one and are each $O(\Delta^{1/4})$. Taking their ratio gives $|t - \sigma(v)| = O(1 + \log \Delta)$.
+
+With an explicit short basis and $|t|$ polynomially bounded, approximate the embedding matrix by a rational matrix differing by left multiplication by $1 + E$, $\|E\| < 1/100$. Polynomial precision suffices since the entries and inverse entries are bounded by powers of two of polynomial bit length by the determinant formula. Apply planar Gauss reduction to the rational lattice, retaining the integer changes of basis. This supplies a vector of length at most twice the true minimum, and a constant list containing every vector within twice the minimum: enumerate the nonzero vectors modulo sign from the coefficient square $[-10, 10]^2 \setminus \{(0, 0)\}$ in the reduced basis. Its first basis vector $b_1$ achieves the rational minimum $\lambda_1^{\mathrm{rat}}$, the second Gram--Schmidt length $\|b_2^*\|$ is at least $(\sqrt{3}/2) \lambda_1^{\mathrm{rat}}$, and the projection coefficient satisfies $|\mu_{21}| \le 1/2$. Under left multiplication by $1 + E$ with $\|E\| < 1/100$, any vector of true length at most $2\lambda_1$ has rational length at most $2 \cdot \frac{1.01}{0.99} \lambda_1^{\mathrm{rat}} < 2.05 \lambda_1^{\mathrm{rat}}$, whence its Gauss-basis coordinates $(c_1, c_2)$ satisfy $|c_2| \le 2.05 / (\sqrt{3}/2) < 2.4$ and $|c_1| \le 2.05 + \frac{1}{2}|c_2| < 3.3$, strictly inside $[-10, 10]^2$. We always use the corresponding exact original field elements.
+
+To reach a large binary coordinate, divide it by a power of two until bounded by one, start in the order, and double by squaring the pair and reducing after each multiplication. Compute ideal powers by binary powering of pairs starting at coordinate zero, again reducing after each multiplication, then combine the pairs. Inverse ideals handle negative exponents. This evaluates any polynomial list of ideal powers with binary exponents and a translated coordinate. At every reduction the new ideal is exact, the new coordinate bounded as above, and the removed field factors are kept in compact form. Their exponents record repeated squarings and multiplications and have polynomial bit length, with only polynomially many factors. For a reduction or a later distance evaluation one recomputes the coordinate from the original coordinate and the sum of the recorded logarithms with their binary multipliers. Each logarithm of a short nonzero field element is computable to $b$ absolute bits in polynomial time in $b$ and its input size by algebraic approximation, range reduction, and the logarithm series. The norm bounds give a power-of-two lower bound with polynomial exponent for a nonzero embedding, so allowing the multiplier bit lengths and the logarithm of the list size as guard bits suffices; at no point must a near tie in lattice reduction be resolved using exact transcendental arithmetic.
+
+\subsection{Verifiable tags}\label{sec:tags}
+
+A shift of $I$ is $C \sigma(v)$ for $v\mathcal{O} = I$. If any exist, they form a translate of $\rho\mathbb{Z}$. In the order chart the positive shifts are precisely the positive integral multiples of $\rho$.
+
+At an integer $j$, test for a nearby generator by the reduction just described at $t = j/C$. A generator with shift within one of $j$ has squared length at most $2 \cosh(2/C)$ and is in the short list. Test the principal ideal equality exactly on the reduced ideal, since the common compact factor cancels. For those passing, evaluate the shift minus $j$ to absolute error below $1/100$ and declare a hit if its computed magnitude is at most $3/4$. Use fixed deterministic routines and choose the positive first embedding. Every shift has a hit at a nearest integer, and every hit is within $0.76$ of a shift, so at most two consecutive integers hit any given shift. A hit whose predecessor is not a hit is its unique \emph{tag}. The tag yields a deterministic compact generator and approximations of the shift to any specified accuracy.
+
+For period recovery, process successive integer ranges $[a, \lceil 3a/2 \rceil)$ starting with $a = 100$ and updating to the right endpoint, stopping at the first success. There are polynomially many ranges by the upper bound on $\rho$. All earlier ranges have no tag, and the first occupied range has just the tag of $\rho$, since $a \le \rho + 0.76$ and its right endpoint is less than $2\rho - 0.76$. For shift recovery with $\rho$ already available, take the least tag in $[-4, \lceil \rho_0 \rceil + 4]$ for a fixed approximation $|\rho_0 - \rho| < 1/100$. This range contains a tag for every principal input. To check minimality it suffices to look for a preceding tag in the range within two of $j - \rho_0$, since consecutive shifts are spaced by $\rho$. There is exactly one valid tag in the principal case and none otherwise. The tag convention and the routines producing it are fixed independently of subsequent precision choices.
+
+\subsection{Coherent short arcs}\label{sec:short-arcs}
+
+Give a point $s = C t$ the following label. Take a shortest vector associated with $v \in I$ up to sign, away from ties, and use
+\[
+(J, r) = \big(v^{-1} I,\ s - C \lambda_I(v)\big).
+\]
+Scaling both $I$ and $v$ by $\alpha$ adds $\sigma(\alpha)$ to $\lambda_I(v)$, so the labels agree under change of chart and under a full turn. Conversely, equality of $J$ identifies two ideals up to a principal scaling and equality of $r$ then identifies the same point. On every shortest-vector cell, $r$ is a translation of $s$. Thus the labels preserve arc length and, apart from cell boundaries, distinguish all points of the circle and all inequivalent ideals.
+
+On a scaled interval of length at most two, reduce at its center. The shortest vectors anywhere on the interval are among the constant list at its center since the two scaling factors vary by at most $e^{1/C}$ in either direction. For the listed vectors in the reduced ideal, comparing squared lengths after multiplying by $e^{2t}$ amounts to comparing affine functions of $e^{4t}$, with $t$ now the reduced coordinate. Slopes of distinct vectors modulo sign differ by injectivity of the second embedding. Order the positive algebraic breakpoints exactly, choose the lower envelope, and take logarithms to the desired accuracy. All algebraic data have bounded degree and polynomial bit length. Clip the resulting intervals to the translated input interval and translate their endpoints to the $r$ coordinates. All real operations are on bounded-size coordinates after reduction. An endpoint uncertainty of $\eta$ changes the labeled intervals in measure by at most a constant times $\eta$, including at coincident endpoints. One shrinks each piece inwards by a certified error bound and discards empty pieces; this construction never requires deciding whether an input endpoint is a breakpoint.
+
+For any unary precision $P$, a unit arc starting at $s$ now gives a flagged vector $v_{I, s}$ whose clean entries are $2^{-P'/2}$ on a list of distinct labels $(J, l)$ with $r = l 2^{-P'}$, and zero otherwise, where $P'$ is an even integer. Use only full mesh cells $[r, r + 2^{-P'})$ inside the shrunk pieces, merging consecutive or overlapping runs for equal ideals (total count at most $2^{P'}$). Choose $P'$ to be the smallest even integer with $P' \ge P + 100$ (with endpoint error below $2^{-P' - 4}$ per endpoint): the coefficient square $[-10, 10]^2 \setminus \{(0, 0)\}$ contains $440$ nonzero vectors, hence at most $220$ vectors modulo sign and at most $\binom{220}{2} = 24{,}090 < 2^{15} < 2^{20}$ pairwise breakpoints. Canonically order the runs and map the first valid slots of a uniform $P'$-bit register to their labels by cumulative counts. Flag unused slots, erase each valid slot by inverse rank, and reverse temporary computations. This works coherently with the input retained. Labels have polynomial width by the index and length bounds, and all operations have polynomial cost in the input length and $P$.
+
+The inner product of two unnormalized successful vectors is the exact dyadic intersection count divided by $2^{P'}$, computable by intersecting the short lists. For unit arcs in a common chart it differs by at most $2^{-P}$ from
+\[
+K_\rho(s - s') = \sum_{n \in \mathbb{Z}} (1 - |s - s' - n\rho|)_+.
+\]
+For inequivalent ideals it is zero. The construction works unchanged for lengths measured in any fixed common rescaling by a polynomial-time computable factor between $1$ and $8$ (approximated to the required accuracy), scaling the local displacement and the mesh in the same units. The short-arc oracle in the original scale requires no period or generator as input.
+
+\subsection{Fourier samples and a verifiable pair of bins}\label{sec:fourier-bins}
+
+On a period range choose $L$ to be the largest power of two at most $a/16$; on the first occupied range $8L \le \rho \le 64L$. For the Principal Ideal Problem choose $L$ similarly using $\rho_0$ in place of $a$. Use the smallest power of four $Q > 2^{30} (64L)^6$. Set $M = 1$ for period recovery and $M = Q$ for shift recovery. Take $I = \mathcal{O}$ and $S = 0$ in the first problem; in the second problem, on a principal input let $S$ be the true shift of the generator returned from its valid tag. In both cases the valid tag gives the data for all later bin calculations, using the previously determined period in the second problem.
+
+Prepare uniform labels $0 \le x < Q$, $0 \le m < M$. Prepare the unit arc starting at $x$ in the chart of $I^m$, retaining $x, m$ and clearing every ancillary calculation on success. By compact reduction this has polynomial cost, and in the order chart it starts at $x - mS$ on principal inputs. Apply the negative binary Fourier transform in $x$ and the positive one in $m$ using the flagged phase approximations of Theorem~\ref{thm:joint-fourier} (Step~1) to any desired polynomial number of bits. Each clean input-output entry is exactly computable by the single-path property of the binary transform; because $Q, M$ are powers of four, these entries are Gaussian dyadics. Retain all success flags. In the comparison calculation only, use exact transforms and normalized indicator functions of the unit arcs on the circle with arc length measure.
+
+Write $\operatorname{sinc}(z) = \sin(z)/z$ with value~$1$ at zero. Convolving a unit interval with its reflection gives $K_\rho$, whose absolutely summable Fourier coefficients are $\rho^{-1} \operatorname{sinc}^2(\pi j / \rho)$. In the comparison calculation the probability of $(k, l)$ is the sum over $j \in \mathbb{Z}$ of the nonnegative quantities
+\begin{equation}\label{eq:H1}
+\frac{\operatorname{sinc}^2(\pi j / \rho)}{\rho}
+\left|\frac{1}{Q}\sum_{x=0}^{Q-1} e\big((j/\rho - k/Q) x\big)\right|^2
+\left|\frac{1}{M}\sum_{m=0}^{M-1} e\big((l/M - jS/\rho) m\big)\right|^2.
+\end{equation}
+For $1 \le j < 2L$ prescribe $k$ and a signed lift $l_*$ of $l \bmod M$ by rounding approximations to $Q j / \rho$ and $M j S / \rho$ respectively, each to absolute error below $1/100$ before rounding, using deterministic dyadics computed from the tag with fixed precision depending on $Q, M, L$ and an explicit tie convention. Since nearest-integer rounding contributes at most $1/2$ and pre-rounding error is below $1/100$, the true bin errors satisfy $|k - Q j/\rho| \le 0.51$ and $|l_* - M j S / \rho| \le 0.51$. Thus $0 < k < Q$, distinct $j$ give distinct $k$, and each geometric average has modulus at least $1/2$ by the sine formula. Since $j/\rho \le 1/4$, the designated bin has comparison probability at least $1/(64\rho)$.
+
+Run two copies independently. The designated pairs are indexed by
+\[
+L \le j_1 < 2L, \qquad 1 \le j_2 \le j_1, \qquad \gcd(j_1, j_2) = 1.
+\]
+Reject immediately if $k_2 = 0$; otherwise, for a designated pair the ratio $k_1/k_2$ differs from $j_1/j_2$ by at most $2(1 + 2L)\rho / Q < 1/(16L^2)$. Distinct reduced fractions with denominators at most $2L$ are separated by at least $1/(4L^2)$. Hence one recovers the unique reduced fraction $j_1/j_2$ as the continued-fraction convergent of $k_1/k_2$ within $1/(16L^2)$ (note $L \ge 4$ since $a \ge 100$ and $\rho > 1000$), rejecting if the required constraints fail. In the period problem $Q j_1 / k_1$ approximates $\rho$ within $1/100$ by the bin error and the bound on $Q$. In the shift problem use B\'ezout coefficients $a_1 j_1 + a_2 j_2 = 1$ with $|a_i| \le 2L + 1$; then $(a_1 l_1 + a_2 l_2)/M$ gives $S/\rho \pmod 1$ within $(4L + 2)/M$, and multiplying by a sufficiently precise approximation to $\rho$ gives error below $1/100$ in scaled distance. Try the nearby integer tags (within two), including translates by one turn on either side of the representative in $[0, \rho)$ for the shift problem. Recompute both bins from the verified tag and require exact agreement with the recorded labels.
+
+It follows that on the first occupied range, or on a principal input, every designated pair is accepted and these are precisely all accepted pairs: given any designated pair $(j_1, j_2)$ with prescribed bins $(k_1, l_1), (k_2, l_2)$, continued fractions recover $(j_1, j_2)$ uniquely, the formulas above locate $\rho$ or $S$ within $1/100$, the unique valid tag lies within~$2$ integers of that estimate and passes verification, and deterministic bin recomputation from that tag reproduces $(k_1, l_1), (k_2, l_2)$ identically; conversely, any accepted output must pass unique-tag verification and exact bin recomputation from that tag, forcing it to coincide with a designated pair. Acceptance includes success of all circuit flags, so the unnormalized physical mass of each accepted pair is exactly the product of its physical bin masses. On an earlier range or a nonprincipal input the verifier always rejects, and no calculation based on~\eqref{eq:H1} is needed.
+
+\subsection{Computing a reference mass and each signed error}\label{sec:ref-mass}
+
+For one physical bin the probability is a sum over $i = (x, m, x', m')$. Its summand $p_i$ is the real part of the clean Fourier entry from $(x, m)$ times the conjugate of the one from $(x', m')$, multiplied by the short-arc inner product and divided by $QM$. Each $p_i$ is an exactly computable signed dyadic. With $d = x - x'$ and $f = m - m'$, its comparison summand is
+\[
+(QM)^{-2} K_\rho(d - f S)\cos\!\left(2\pi\Big(-\frac{k d}{Q} + \frac{l_* f}{M}\Big)\right).
+\]
+We construct dyadic $b_i$ within $2^{-P}$ of \emph{both} summands with exactly computable total, for any prescribed positive integer $P$, with index widths independent of $P$.
+
+Compute dyadics $\tilde{\rho}, \tilde{S}$ of absolute error at most $2^{-P-20}/(QM)^3$ from the tag. In the tent kernel use these values, restricting to integers $|n| \le 10(Q + M)$ with $|d - f\tilde{S} - n\tilde{\rho}| \le 1$. Indeed $|S| \le 2\rho$ and $\rho > 1000$, so all contributing windings for either kernel obey this bound. There is at most one such integer for the rounded kernel, found by division. The tent, extended by zero, is $1$-Lipschitz; at any fixed pair of points at most two indices have nonzero contribution across the two versions, so the error is at most $2(M + 10(Q + M)) 2^{-P-20}/(QM)^3$, including boundary crossings.
+
+On this support put
+\[
+u = -\frac{kd}{Q} + \frac{l_* f}{M} + j n = -\!\left(\frac{k}{Q} - \frac{j}{\rho}\right)d + \left(\frac{l_*}{M} - \frac{jS}{\rho}\right)f - \frac{j(d - fS - n\rho)}{\rho}.
+\]
+Adding the integer $jn$ preserves the cosine. The two bin bounds, the tent bound with the rounding error above, and $j/\rho \le 1/4$ imply $|u| \le 3$. Replace $\cos(2\pi u)$ by a dyadic-coefficient polynomial on $[-3, 3]$ with uniform error $\le 2^{-P-20}$, obtained by Taylor truncation to degree $O(P + 1)$ and coefficient rounding with $O(P + 1)$ guard bits using the factorial remainder bound on $[-6\pi, 6\pi]$. This defines $b_i$ (zero off the support). Choose the normalized clean Fourier block errors $|Q^{1/2}(\widetilde{F}_Q^-)_{k,x} - e(-kx/Q)|$ and $|M^{1/2}(\widetilde{F}_M^+)_{l,m} - e(lm/M)|$ and the short-arc overlap error $|\langle v_{I^{m'},x'}, v_{I^m,x}\rangle - K_\rho(d - fS)|$ to be at most $2^{-P-20}$ each (by telescoping diagonal phase errors over the polynomial gate count and increasing the mesh precision). Because the three normalized factors each have modulus at most~$1$ before cosine approximation, multiplying by $(QM)^{-2}$ and applying the triangle inequality gives both $|p_i - b_i| \le 2^{-P}$ and $|c_i - b_i| \le 2^{-P}$ (where $c_i$ is the comparison summand above).
+
+The total $\sum_i b_i$ is computed exactly in polynomial time. First sum over differences $d, f$ with multiplicities $(Q - |d|)(M - |f|)$. Split at the signs of $d, f$ and at the sign of $d - f\tilde{S} - n\tilde{\rho}$, assigning equality to one side in each split. The domains are bounded rational polytopes in the three integer coordinates $(d, f, n)$, including $|d| < Q$, $|f| < M$, and the winding bound above (omitting $f$ when $M = 1$). Strict inequalities become weak integer bounds after clearing denominators. Each piece is a product of at most three affine factors---the two difference multiplicities $(Q - |d|)$, $(M - |f|)$ and the linear tent piece $1 \mp (d - f\tilde{S} - n\tilde{\rho})$---times the univariate cosine Taylor polynomial of unary degree $D = O(P + 1)$ evaluated on the single linear form $u$. Clearing denominators of the affine forms first and absorbing their scalar factors into the polynomial coefficients, Lemma~\ref{lem:barvinok-sum} (with $r = 3 \le 3$ affine factors in fixed dimension~$3$, or $r = 2$ in dimension~$2$ when $M = 1$) evaluates $\sum_i b_i$ exactly in deterministic time polynomial in the input size and $P$ (cf.~\cite[Lemma~3.1 and Section~3]{DHKW06} for general fixed-dimension weighted generating functions).
+
+For each ordered pair of frequencies let $B_a$ be the product of the two respective reference totals. Over the two four-tuples take the discrepancy $E_{a, i, i'} = p_i p'_{i'} - b_i b'_{i'}$, where the prime distinguishes the second sample. These are exact signed dyadics of absolute value at most $3 \cdot 2^{-P}$, and the number of indices is $(QM)^4$. Thus the identity between actual mass and reference plus signed errors required by Lemma~\ref{lem:three-branch} holds exactly. Taking $P$ large enough that $3(QM)^4 2^{-P} \le 2^{-26}/L^2$ gives $B_a \ge 2^{-26}/L^2$ by~\eqref{eq:H1}, since the comparison pair has mass at least $2^{-24}/L^2$. Increasing $P$ further as needed by Lemma~\ref{lem:three-branch} only increases calculation precision and polynomial degree.
+
+\subsection{Equalizing the total mass and finishing \texorpdfstring{Theorem~\ref{thm:4}}{Theorem 4}}\label{sec:equalize}
+
+For fixed $j_1$ there are $F = \varphi(j_1)$ choices of $j_2$, with $\varphi(1) = 1$. Compute $F$ by~\cite[Theorem~1.1]{OAI26-F} and integer arithmetic, copying and reversing for coherent use. Put $t = \log_2 L$ and take $z$ to be the largest power of two at most $2^{-30}/(t + 2)$. The ordered prime divisors of $j_1$ have $i$-th member at least $i + 1$, so the totient product gives $F \ge L / (t + 2)$. Let $W$ be a common width for the tag, using a fixed injective encoding including any sign, put $D_0 = W + 4t + 100$, and use the individual dyadic target
+\[
+T_a = 2^{-D_0}\left\lfloor \frac{2^{D_0} z}{L F} \right\rfloor.
+\]
+It is positive, bounded below by $2^{-D_0}$, and at most $B_a / 4$. Apply Lemma~\ref{lem:three-branch} with these targets. The third branch of weight $1/4$ supplies the per-first-frequency gap $z/L - F T_a$ directly by guessing the tag and $j_1$ uniformly on $2^W L$ possibilities, rejecting invalid tags, and retaining with probability $4 \cdot 2^W L (z/L - F T_a)$. The gap is at most $2L\, 2^{-D_0}$, so this is a dyadic probability in $[0, 1]$. The marked mass for each first frequency is exactly $z/L$ on a valid input, and the total is exactly $z$, avoiding any need to sum the totient function over an interval. On inputs without a tag the marked mass is zero. Since $z$ is inverse-polynomial, the amplification part of Lemma~\ref{lem:three-branch} gives a certain answer. All tests use only the candidate tag and data available from it, and the phase circuits and arc preparations before the tag is found use only the original input and the declared range.
+
+Processing the ranges in order yields the exact compact fundamental unit. For the Principal Ideal Problem use that period in the shift procedure; the equality $I = v\mathcal{O}$ is an exact check on the recovered generator. To obtain Pell's solution take $\mathcal{O} = \mathbb{Z}[\sqrt{D}]$ and square the fundamental unit precisely when its norm is negative, read from the compact product; the least norm-one unit above~$1$ then has positive coefficients and gives the fundamental positive solution. This completes the proof of Theorem~\ref{thm:4}.
+
+\needspace{9\baselineskip}
+\section{Exact Class Groups, Ray Class Groups, and \texorpdfstring{$S$}{S}-Unit Groups of Quadratic Fields}\label{sec:classgroups}
+
+\begin{maintheorem}[Exact Fixed-Gate Class and Unit Groups of Quadratic Number Fields]\label{thm:5}
+For every quadratic number field $K$, one can compute over $\Ggate$ with probability~$1$ and polynomial worst-case cost: generators, a full relation lattice, the invariant factors, and the exact order of the ideal class group of $\mathcal{O}_K$, together with generators and relations of its unit group (using compact representation for units of infinite order). The relation algorithm works for any supplied finite list of ideal classes.
+\end{maintheorem}
+
+\subsection{Generators and the imaginary quadratic case}\label{sec:imag-quad}
+
+A quadratic field given by a radicand is converted to an integral basis and discriminant by~\cite[Theorem~1.1]{OAI26-F}. Write $\Delta_K$ for the absolute discriminant. By~\cite[Theorem~1.1 and Corollary~1.2]{OAI26-ERH} the Dedekind and finite-order Hecke hypotheses for the class-group generating bound hold (equivalently the required class characters occur in the abelian factorization of the Dedekind zeta function of the Hilbert class field, with no poles in the open strip). Use Bach's bound $12\log^2 \Delta_K$~\cite{Bac90} (also implied by~\cite[Corollary~3.8]{GM18}, which gives $4.01 \log^2 \Delta_K$). Enumerate primes up to $12$ times the square of the binary length of $\Delta_K$ (valid since $\ln \Delta_K \le \log_2 \Delta_K$), and the prime ideals above them by factoring the integral basis polynomial modulo each prime, including repeated roots; exhaustive search in these small residue fields takes polynomial time and produces a generating list. A coarse upper bound for the class number is $(\Delta_K + 1)^3$, since Minkowski gives representatives of norm at most $\sqrt{\Delta_K}$ and counting all rank-two sublattices of the corresponding indices in Hermite form bounds their number.
+
+In an imaginary quadratic field assign to an ideal the reduced primitive positive definite form of discriminant $-\Delta_K$ in its proper equivalence class, using the standard oriented norm form on an oriented integral basis divided by the ideal norm. Scaling by a nonzero field element preserves orientation. Gauss reduction with $|b| \le a \le c$ and $b \ge 0$ on either equality gives the unique representative of the proper class of $[a, b, c]$ in polynomial time. Reduce after each multiplication, using the associated ideal with oriented basis $a, (b + \sqrt{-\Delta_K})/2$ corresponding to the standard positive-cross-term norm form $a x^2 + b x y + c y^2$ ($b^2 - 4ac = -\Delta_K$). Thus binary power products have exact class labels and Theorem~\ref{thm:1} applies directly. The units are the roots of unity, of orders $4, 6, 2$ for $\Delta_K = 4$, $\Delta_K = 3$, and all other imaginary cases respectively. For the real case Theorem~\ref{thm:4} gives the infinite-order generator, and the torsion generator is $-1$.
+
+\subsection{Erasing the position on a real ideal circle}\label{sec:erase}
+
+For the rest of the proof of Theorem~\ref{thm:5} assume $K$ is real. Write $B$ for a power of four chosen with $\rho \le B \le 8\rho$ (e.g., the first such power above $\rho_0 + 1$), fixed \emph{independently of precision}. Use units of length $h_0 = \rho/B$ in the scaled coordinate, so the circumference becomes the exact integer $B$; fix a single deterministic dyadic approximation to $B/\rho$ (computed once from the verified regulator tag to precision $2^{-P-20}/B$) and use that same fixed scale factor uniformly across all arcs $(I, b)$, so labels and exact grid-intersection counts are canonical across all ideals and bins. We prepare flagged class vectors $V_I$ whose inner products admit a controlled sum of computable errors; the vectors themselves need not be exactly equal for equivalent ideals.
+
+Start with $b$ uniform on $\{0, \dots, B-1\}$. Use the arc construction in the new units on $[b, b+1)$, with label $(J, r)$ in which $r$ now denotes the scaled grid coordinate in those units. To erase $b$ we determine the label's position in the chart of $I$: the relation $J = v^{-1} I$ yields
+\[
+\frac{C \lambda_I(v)}{h_0} = \frac{C}{h_0}\Big(\sigma(v) - \tfrac{1}{2}\log N(J)\Big).
+\]
+For given $I, J$, use Theorem~\ref{thm:4} on $I J^{-1}$ to obtain a compact generator, determining the right side modulo $B$. Fix a deterministic dyadic estimate $\omega(I, J)$ with circular error at most $\gamma$ for some small dyadic $\gamma$, computed independently of $b$. On an invalid label with nonprincipal ratio simply reject. All valid inputs use explicit ideals (if the original input represents a large power product, first replace it by an explicit ideal in the same class by compact reduction and use that same ideal throughout the invocation).
+
+Keep a grid coordinate $r$ only if $\omega(I, J) + r \pmod B$ lies in $(b + 2\gamma, b + 1 - 2\gamma)$. This rule is applied to the short interval lists \emph{before} the uniform slot preparation: for a fixed ideal label it cuts runs by linear inequalities in the grid index with dyadic coefficients (allowing a constant number of translates across the wrap) and discards at most the portion within $3\gamma$ of the two endpoints of the unit arc up to mesh rounding, since the true origin differs by at most $\gamma$. Each retained label predicts exactly one $b$ by the floor modulo $B$. Compute this prediction from $(I, J, r)$, erase $b$ by XOR, and reverse the prediction. The successful state is clean; copying and reversing the deterministic output of Theorem~\ref{thm:4} permits the calculation on superpositions without ever deciding an exact equality at a real bin boundary.
+
+It follows that, for any desired $P$, the actual Gram matrix has the expansion
+\begin{equation}\label{eq:H2}
+\langle V_I, V_{I'} \rangle = B^{-1} \sum_{b, b' = 0}^{B-1} a_{bb'}(I, I'),
+\end{equation}
+where $a_{bb'}$ is the exact dyadic intersection count divided by the common slot capacity for the two trimmed intervals. For inequivalent ideals the terms vanish, and we set $a^0_{bb'} = 0$. Otherwise compute one common dyadic shift $\tilde{u}$ approximating $(C/h_0)\sigma(\alpha) \pmod B$, where $\alpha$ generates $I (I')^{-1}$ by Theorem~\ref{thm:4}; choose $\tilde{u}$ once per unordered ideal pair $\{I, I'\}$ in canonical lexicographic order, taking $-\tilde{u} \bmod B$ for the reversed pair $(I', I)$ and $\tilde{u} = 0$ on the diagonal $I = I'$. Define $a^0_{bb'}$ to be the length of intersection of $[b - \tilde{u}, b + 1 - \tilde{u})$ with $[b', b' + 1)$ on this circle. Each $a^0_{bb'}$ is dyadic and
+\[
+B^{-1} \sum_{b, b'} a^0_{bb'} = \mathbf{1}_{[I] = [I']}, \qquad |a_{bb'} - a^0_{bb'}| \le 2^{-P}.
+\]
+The equality holds even for the rounded shift because translation takes a partition to a partition. The inequality follows by the arc estimate, loss at the two ends of each arc, and the Lipschitz bound for the overlap (taking arc accuracy, mesh spacing, $\gamma$, and shift error all at most $2^{-P-12}$). Both terms are exactly computable for each pair of bins in polynomial time, including the exact quantum tests with deterministic output, and the number of index bits in~\eqref{eq:H2} is independent of $P$.
+
+\subsection{Exact orders and elementary relations with approximate class labels}\label{sec:approx-relations}
+
+\emph{Exact orders.} Let $r$ be the order of a class represented by $I$. Choose $n \ge 128$ of polynomial size with $r < 2^n$ from the class bound above. A proposed tag $d$ is verified by factoring $d$, testing principality of $I^d$ and nonprincipality of $I^{d/\ell}$ for every prime $\ell \mid d$, with $1 \le d < 2^n$, using Theorem~\ref{thm:4} on reduced representatives. The unique passing integer is $r$, including $r = 1$.
+
+Use the order trial of~\cite[Proposition~3.1 and \S\S3.2--3.4]{OAI26-F} with exact multiple tests by principality, substituting $x \mapsto V_{I^x}$ in its quantum mode (requiring successful preparation) and requiring the exact least-order verification on every output in all modes. For ideal orthogonal class labels the verified mass would be
+\[
+B_* = \varphi(r) 2^{-\lceil \log_2 r \rceil - 10} \ge \frac{1}{2048(n + 1)},
+\]
+computable exactly from the tag (with lower bound from the prime-divisor estimate of Lemma~\ref{lem:unknown-period}). Put $Q_* = 2^{16n}$, let $g$ be the polygonal phase of~\cite[(2)]{OAI26-F}, $k = k(r, j)$ the bin of~\cite[(4)]{OAI26-F}, and $c(r, j)$ the retention number in~\cite[(14)]{OAI26-F}. For each reduced $0 \le j < r$, $0 \le x, x' < Q_*$, and $0 \le b, b' < B$, take
+\begin{equation}\label{eq:H3}
+\frac{c(r, j)}{2 B Q_*^2}
+\operatorname{Re}\!\left[g(k x / Q_*)\overline{g(k x' / Q_*)}\right]
+(a_{bb'} - a^0_{bb'})(I^x, I^{x'}).
+\end{equation}
+The verified mass is exactly $B_*$ plus the sum of~\eqref{eq:H3}: \cite[(7)]{OAI26-F} takes the squared norm of the vector with summands $g(kx/Q_*)|x \bmod r\rangle / Q_*$ in Mode~1 (chosen with probability $1/2$ and retained with probability $c(r, j)$), so replacing Kronecker inner products by~\eqref{eq:H2} changes the mass by precisely~\eqref{eq:H3} summed over the displayed indices, while Modes~2 and~3 involve only arithmetic and multiple tests and do not change. Distinct reduced bins are disjoint, and verification excludes all other candidate orders. The terms are exactly computable signed dyadics bounded by $2^{-P}$ with index width $n + 32n + 2\log_2 B$ after zero padding. Applying Lemma~\ref{lem:three-branch} with one bin, unique tag $r$, target the largest power of two at most $1/(8192(n+1))$, and the reserved branch idle gives the exact order with probability~$1$.
+
+\emph{Exact elementary relations.} To use the prime-layer reduction of Theorem~\ref{thm:1}, it suffices to test dependence of one new element on $r$ independent ones in an elementary abelian quotient, where the kernel of the hiding map on their coefficient space is either zero or a line. In the class setting the map is to the actual class group: every subgroup already found is in the kernel, so evaluating a chosen lift from a quotient gives the same class, and an element of the prime layer maps to a class killed by $p$. A proposed normalized relation $(w, 1)$ with $w \in \mathbb{F}_p^r$ is tested by principality of the corresponding lifted product, giving a unique tag on dependence and no tag otherwise (when $r = 0$, test directly).
+
+Put $d = r + 1$, $N = p^d$, and use Theorem~\ref{thm:joint-fourier} with $\delta \le 1/(100(r + 1))$ and the uniform-input preparation with success $u \ge 1 - \delta$. Run $r$ fresh copies of the elementary trial using flagged class vectors, retaining only full-rank row lists whose null line has a normalized relation passing verification (requiring all flags to succeed). On dependence, the comparison probability using exact class labels is
+\[
+B_* = \prod_{j=0}^{r-1} \big((p^r - p^j) c_H\big), \qquad c_H = u \alpha^2 \sum_{t \bmod p} |\phi(t)|^2
+\]
+by Theorem~\ref{thm:1} with hidden line of size $p$. The entry bound of Theorem~\ref{thm:joint-fourier} gives $p^r c_H \ge (1 - \delta)(1 - 2\delta)^2 \ge 1 - 5\delta$, so $B_* \ge (1 - 5\delta)^r \prod_{k=1}^r (1 - 2^{-k}) > 1/8$ (using the first two factors and $1 - \sum_{k \ge 3} 2^{-k} = 3/4$ for the tail).
+
+For a verified $w$, index the discrepancy by a full-rank ordered list of rows $y$ killing $(w, 1)$, and for each row a pair of input vectors $x, x'$ and two bin indices $b, b'$. Let $I_x$ denote the explicit ideal representative computed on input $x$ and $M_{yx}$ the clean block of Theorem~\ref{thm:joint-fourier}. For one row form the factor
+\[
+\frac{u}{NB}\operatorname{Re}\!\left(M_{yx}\overline{M_{yx'}}\right) a_{bb'}(I_x, I_{x'}),
+\]
+take the product across the row list, and subtract the product with $a^0$ in place of $a$. Every term is dyadic (since $u/N$ is dyadic), padded by zero on lists failing rank, range, or annihilation tests, with polynomial bit index width independent of $P$. Because both the physical inner product (by~\eqref{eq:H2}) and the reference inner product (by the partition identity and the canonical unordered-pair shift choice above, so $a_{bb'}(I_x, I_{x'}) = a_{b'b}(I_{x'}, I_x)$ and $a^0_{bb'}(I_x, I_{x'}) = a^0_{b'b}(I_{x'}, I_x)$) are real symmetric after summing over $(b, b')$, pairing $x \leftrightarrow x'$ cancels the imaginary part identically on each row before multiplying row probabilities, so each single-row probability equals the sum of real parts and the $r$-row product factors cleanly; moreover, since Theorem~\ref{thm:joint-fourier} gives $|M_{yx}| \le \alpha(1 + \delta^2) \le N^{-1/2}(1 - \delta + \delta^2)(1 + \delta^2) < N^{-1/2}$ for $\delta \le 1/8$, we have $|M_{yx}\overline{M_{yx'}}| < 1/N$, putting every single-row factor in $[-1, 1]$ and yielding the $r 2^{-P}$ telescoping bound. Summing these differences gives exactly the change in verified mass. Even if approximate labels yield spurious rows, the final rank and exact verification force the row list to kill the unique tag (and on independent inputs no list passes). Applying Lemma~\ref{lem:three-branch} with one bin and target $1/32$ (increasing $P$ to absorb $r$) yields the exact dependence test.
+
+The elementary tests and exact orders now give all relations by the same quotient and Hermite reductions as Theorem~\ref{thm:1}, and Smith normal form~\cite{KB79} computes the invariant factors and order. Classical outputs of exact subroutines are copied and reversed whenever needed coherently. Circuit dependence is acyclic with bounded depth: local lattice charts precede period recovery, period recovery precedes principal ideal testing, and only the class procedures call the principal ideal solver on superpositions, with no recursive invocations within a level. This completes the proof of Theorem~\ref{thm:5}.
+
+\subsection{Ray class groups, narrow class groups, and \texorpdfstring{$S$}{S}-unit groups}\label{sec:ray-class}
+
+\needspace{5\baselineskip}
+\begin{corollary}[Exact Fixed-Gate Ray Class Groups, Narrow Class Groups, and $S$-Unit Groups]\label{cor:5.1}
+Over the fixed finite gate set $\Ggate$, the exact algorithms of Theorems~\ref{thm:1}, \ref{thm:4}, and~\ref{thm:5} also compute in worst-case polynomial time with probability~$1$:
+\begin{enumerate}
+\item For every quadratic number field $K$ and every binary modulus $\mathfrak{m} = \mathfrak{m}_0 \mathfrak{m}_\infty$ (with $\mathfrak{m}_0$ supplied by an explicit integral ideal basis, including the narrow class group $\mathrm{Cl}^+(\mathcal{O}_K)$ when $\mathfrak{m}_0 = \mathcal{O}_K$ and $\mathfrak{m}_\infty$ consists of all real places), generators, the full ray relation lattice, invariant factors, and exact order of the ray class group $\mathrm{Cl}_{\mathfrak{m}}(\mathcal{O}_K)$, as well as the full ray relation lattice on any supplied finite list of ideals coprime to $\mathfrak{m}_0$.
+\item For any finite set $S$ of finite prime ideals of $\mathcal{O}_K$, a compact basis for the free part of the group of $S$-units $\mathcal{O}_{K, S}^\times$ modulo the ordinary units $\mathcal{O}_K^\times$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For Part~(1), by~\cite[Theorem~1.2]{Wes18} (whose analytic ERH hypothesis holds by~\cite[Corollary~1.2]{OAI26-ERH}), taking the subgroup $H = \mathrm{Cl}_{\mathfrak{m}}(\mathcal{O}_K)$ and $\mathfrak{h} = \mathcal{O}_K$, the ray class group $\mathrm{Cl}_{\mathfrak{m}}(\mathcal{O}_K)$ is generated by degree-one prime ideals coprime to $\mathfrak{m}_0$ of norm strictly below
+\[
+\big(2.71 \log(\Delta_K N\mathfrak{m}_0) + 1.29 |\mathfrak{m}_\infty| + 1.38 \omega(\mathfrak{m}_0) + 4.13\big)^2,
+\]
+where $\omega(\mathfrak{m}_0)$ is the number of distinct prime ideals dividing $\mathfrak{m}_0$ (if the ray class group is trivial, the empty list generates). Bounding both $\log(\Delta_K N\mathfrak{m}_0)$ and $\omega(\mathfrak{m}_0)$ by the binary length of $\Delta_K N\mathfrak{m}_0$ yields a polynomial-size generating list enumerated directly (or, for relations on a supplied list, use that supplied list).
+
+Compute the ordinary class relation lattice $R\mathbb{Z}^s$ on these $s$ generators via Theorem~\ref{thm:5}; each column of $R$ specifies a principal ideal product. For each column $i$, recover a compact generator $\alpha_i \in K^\times$: in the real case by Theorem~\ref{thm:4} (restoring the removed compact reduction factors), and in the imaginary case by recording the scaling factors removed during oriented Gauss reduction (if an oriented fractional-ideal basis $(u, v)$ has reduced norm form $(a, b, c)$ with $a x^2 + b x y + c y^2$, then $v/u = (b + \sqrt{-\Delta_K})/(2a)$, so $u/a$ is the exact removed principal factor). Let $\epsilon_1, \dots, \epsilon_k$ be the unit generators from Theorem~\ref{thm:5} ($k \le 2$). Consider the homomorphism from $\mathbb{Z}^{s+k}$ to the finite abelian group
+\[
+G_{\mathfrak{m}} := (\mathcal{O}_K / \mathfrak{m}_0)^\times \times \{\pm 1\}^{\mathfrak{m}_\infty}
+\]
+sending the $i$-th basis vector to the image of $\alpha_i$ and the last $k$ basis vectors to the images of $\epsilon_j$. To evaluate images in $(\mathcal{O}_K / \mathfrak{m}_0)^\times$ cleanly in polynomial time without expanding compact exponents, factor the rational norm $N\mathfrak{m}_0$ via~\cite[Theorem~1.1]{OAI26-F} and split each odd prime $p \mid N\mathfrak{m}_0$ in $\mathcal{O}_K$ by exact Tonelli--Shanks square roots modulo $p$ (factoring $p - 1$ via~\cite[Theorem~1.1]{OAI26-F} and selecting the least quadratic nonresidue, which lies below $2\log^2 p$ by~\cite[Corollary~1.2]{OAI26-ERH} and~\cite{Bac90}---or below $16\log^2 p$ via~\cite[Theorem~1.3]{Wes18} applied to $(\mathbb{Z}/p\mathbb{Z})^\times$, whose generators cannot all be squares for odd $p$; $p = 2$ is handled directly). Use ideal divisibility to recover the exact prime-power factorization $\mathfrak{m}_0 = \prod \mathfrak{p}^a$. Process each prime-power factor $\mathfrak{p}^a$ separately before combining via the Chinese remainder theorem: although individual short factors of $\alpha_i$ may have nonzero valuation at $\mathfrak{p}$, the full product $\alpha_i$ has valuation~$0$ at $\mathfrak{p}$. Fix a uniformizer $\pi_{\mathfrak{p}} \in \mathfrak{p} \setminus \mathfrak{p}^2$ from an integral basis of $\mathfrak{p}$, and divide each short factor by $\pi_{\mathfrak{p}}$ to its exact local valuation (bounded by its norm and denominator bit lengths) \emph{before} raising to its binary exponent; the total removed power of $\pi_{\mathfrak{p}}$ is~$0$, leaving a product of local $\mathfrak{p}$-units. For each short local $\mathfrak{p}$-unit $u$, form the integral denominator ideal $D_u := (\mathcal{O}_K : u) = \{d \in \mathcal{O}_K : du \in \mathcal{O}_K\}$; since $v_{\mathfrak{p}}(u) \ge 0$, we have $D_u + \mathfrak{p}^a = \mathcal{O}_K$, so integer lattice arithmetic (Hermite normal form on the rank-$2$ lattices $D_u$ and $\mathfrak{p}^a$) yields an algebraic integer $d \in D_u$ and $e \in \mathfrak{p}^a$ with $d + e = 1$, hence $d \equiv 1 \pmod{\mathfrak{p}^a}$ (note that an algebraic integer $d$, rather than a rational integer, is essential whenever the conjugate prime above a split $p$ divides the denominator of $u$). Reduce $du \in \mathcal{O}_K \pmod{\mathfrak{p}^a}$ (inverting $du \bmod \mathfrak{p}^a$ for negative exponents, valid since $v_{\mathfrak{p}}(u) = 0$), combine the factors via binary powering modulo $\mathfrak{p}^a$, and assemble across all $\mathfrak{p}^a \parallel \mathfrak{m}_0$ by the Chinese remainder theorem; signs at $\mathfrak{m}_\infty$ follow directly from the short factors (omitting the finite component when $\mathfrak{m}_0 = \mathcal{O}_K$).
+
+Since $|G_{\mathfrak{m}}| \le 4 N\mathfrak{m}_0 < 4 N\mathfrak{m}_0 + 1$, applying Theorem~\ref{thm:1}(1) with strict index bound $B = 4 N\mathfrak{m}_0 + 1$ to the power-product map $\mathbb{Z}^{s+k} \to G_{\mathfrak{m}}$ (no generators of $G_{\mathfrak{m}}$ are needed) computes the exact kernel lattice in $\mathbb{Z}^{s+k}$ with probability~$1$. Projecting this kernel lattice onto the first $s$ coordinates and left-multiplying by $R$ yields the exact ray relation lattice, because two principal generators of the same ideal differ precisely by a unit in $\mathcal{O}_K^\times$. Smith normal form~\cite{KB79} then returns the invariant factors and order of $\mathrm{Cl}_{\mathfrak{m}}(\mathcal{O}_K)$ for the full generating list (or of the ray subgroup generated by a supplied ideal list).
+
+For Part~(2), the valuation map $\mathcal{O}_{K, S}^\times \to \mathbb{Z}^S$ has kernel $\mathcal{O}_K^\times$ and image precisely the ordinary class-group relation lattice on the prime ideals in $S$. Computing this relation lattice by Theorem~\ref{thm:5} and lifting a basis to compact principal generators as above produces an exact compact basis of $\mathcal{O}_{K, S}^\times / \mathcal{O}_K^\times$.
+\end{proof}
+
+\section{Discussion}\label{sec:discussion}
+
+The results of this paper show that the cyclotomic-dyadic amplitude restriction $\mathbb{Z}[i, 1/\sqrt{2}]$ of a single fixed finite gate set $\Ggate$ is no barrier to zero-error quantum polynomial-time algorithms across abelian and solvable group theory or quadratic algebraic number theory. Four natural open directions remain where new techniques will be required:
+
+\begin{openquestion}[Non-Unique Encodings in Solvable Black-Box Groups]\label{oq:nonunique}
+Can Theorems~\ref{thm:2} and~\ref{thm:3} be extended over $\Ggate$ to non-uniquely encoded solvable black-box groups (matching the full scope of~\cite[Theorems~7--8]{IMS01} equipped with an identity-testing oracle), where group equality must be decided via an equivalence oracle rather than unique bitstrings?
+\end{openquestion}
+
+\begin{openquestion}[Higher-Degree Number Fields over $\Ggate$]\label{oq:higher-deg}
+In a number field $K$ of arbitrary degree $n = [K : \mathbb{Q}] \ge 3$, the unit lattice lives in an $(r_1 + r_2 - 1)$-dimensional continuous torus rather than a one-dimensional ideal circle. Can coherent short-cell states, fixed-dimension Barvinok summation (Lemma~\ref{lem:barvinok-sum}), and three-branch signed-error calibration (Lemma~\ref{lem:three-branch}) be lifted to compute unit groups, principal ideals, and class groups in fixed-gate $\EQP$ for fixed degree $n \ge 3$ (or arbitrary degree $n$)?
+\end{openquestion}
+
+\begin{openquestion}[Smaller Generating Sets and Lower Depth for Quadratic Class Groups]\label{oq:smaller-gen}
+Our polynomial-size class-group and ray-class-group generating sets in Theorem~\ref{thm:5} and Corollary~\ref{cor:5.1} rely on~\cite{OAI26-ERH,Bac90,GM18,Wes18}. Do there exist fixed-gate $\EQP$ algorithms computing quadratic class groups from smaller generating sets or with reduced polynomial circuit depth?
+\end{openquestion}
+
+\begin{openquestion}[Beyond Normal Subgroups in Fixed-Gate $\EQP$]\label{oq:non-normal}
+Which non-normal hidden subgroup problems on solvable or nilpotent black-box groups (such as extraspecial $p$-groups or two-step nilpotent groups with $\BQP$ algorithms) admit exact polynomial-time quantum circuits over $\Ggate$?
+\end{openquestion}
+
+\appendix
+
+\section{Self-Contained Proofs of Elementary Synthesis and Fixed-Dimension Lattice Summation}\label{app:synthesis}
+
+\begin{proof}[Proof of Lemma~\ref{lem:gaussian-dyadic}]
+For~(i), direct multiplication gives
+\[
+\Hgate\Sgate = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & i \\ 1 & -i \end{pmatrix},
+\qquad
+(\Hgate\Sgate)^2 = \frac{1}{2}\begin{pmatrix} 1+i & 1+i \\ 1-i & -(1-i) \end{pmatrix},
+\qquad
+(\Hgate\Sgate)^3 = \frac{1+i}{\sqrt{2}} I = e(1/8) I.
+\]
+Its inverse is $(\Sgate^\dagger \Hgate)^3 = e(-1/8) I$, and replacing each gate by its singly controlled version yields controlled-$e(\pm 1/8)$ inside $\Ggate$.
+
+For~(ii), set the missing squared norm $r := 1 - \sum_{j=0}^{M-1} |v_j|^2 \in \mathbb{Z}_{\ge 0}[1/2]$. Writing $r = N / 2^{2t}$ with $N \in \mathbb{Z}_{\ge 0}$ of polynomial bit length and expanding $N = \sum_s 2^{e_s}$ in binary, each even-exponent term $2^{2a}/2^{2t} = |2^{a-t}|^2$ contributes one dyadic failure coordinate and each odd-exponent term $2^{2a+1}/2^{2t} = |(1+i) 2^{a-t}|^2$ contributes one Gaussian-dyadic failure coordinate (or two equal dyadic coordinates $2^{a-t}$). Appending these polynomially many failure coordinates on states flagged $|\mathrm{fail}\rangle$ produces a unit vector $w \in \mathbb{Z}[i][1/(1+i)]^{M'}$ of polynomial dimension $M'$ and polynomial bit length.
+
+Write $w = (1+i)^{-k} (a_0, \dots, a_{M'-1})$ with $a_j \in \mathbb{Z}[i]$ and minimal $k \ge 0$. If $k = 0$, then $\sum_j |a_j|^2 = 1$, so $w$ is a single basis vector multiplied by a unit $i^a \in \{1, i, -1, -i\}$, prepared directly by basis permutation and $\Sgate^a$. If $k > 0$, then $\sum_j |a_j|^2 = 2^k$ is even. Since $|a|^2 \equiv 1 \pmod{2}$ if and only if $(1+i) \nmid a$, the set of indices $j$ with $(1+i) \nmid a_j$ has even cardinality. Partition these odd indices into pairs $(j_1, j_2)$. Modulo~$2$, the only odd residue classes in $\mathbb{Z}[i]/(2)$ are $1$ and $i$. For each pair, multiply $a_{j_2}$ by $i$ if necessary (using a two-level controlled-$\Sgate$ gate) so that $a_{j_1} \equiv a_{j_2} \pmod{2}$, and then apply the two-level unitary
+\[
+G_{\mathrm{red}} := e(-1/8) \Hgate = \frac{1-i}{2}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix} = \frac{1}{1+i}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}
+\]
+on the span of $|j_1\rangle, |j_2\rangle$. Because $a_{j_1} \equiv a_{j_2} \pmod{2}$ and $2 = -i(1+i)^2$, both $a_{j_1} + a_{j_2}$ and $a_{j_1} - a_{j_2}$ are divisible by $(1+i)^2$. Absorbing the $1/(1+i)$ factor of $G_{\mathrm{red}}$ into $(1+i)^{-k}$ gives denominator $(1+i)^{k+1}$, so cancelling $(1+i)^2$ leaves entries in $(1+i)^{-(k-1)} \mathbb{Z}[i]$. Every untouched index already had $(1+i) \mid a_j$ and therefore also lies in $(1+i)^{-(k-1)} \mathbb{Z}[i]$. After $k$ rounds (each using at most $M'/2$ pairs, with a constant number of two-level gates per pair implemented via reversible basis swaps and singly controlled $\Hgate, \Sgate, e(-1/8)$), $w$ is reduced to a phased basis vector. Reversing the sequence of two-level operations (including the final basis permutation and phase) prepares $w$ from $|0\rangle$ in time polynomial in $M'$ and $k$.
+
+For a coherently controlled list $v(c)$, compute the complete list of $O((k+1)M')$ two-level gate descriptions (including the final basis permutation and phase) deterministically from $|c\rangle$ into an instruction register (padded to a fixed polynomial length with identity slots), execute a fixed-schedule universal two-level gate interpreter reading that register, and uncompute the instruction register by running the classical generator in reverse. Every step uses only $\Ggate$ and leaves the control $|c\rangle$ and ancillae clean.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:barvinok-sum}]
+By Barvinok's short rational generating function theorem~\cite{Bar94} and~\cite[Theorem~3.1]{BW03}, since $d$ is fixed, one can compute in polynomial time a short rational function representation
+\[
+g_P(z) := \sum_{a \in P \cap \mathbb{Z}^d} z^a = \sum_{i \in I} \epsilon_i \frac{z^{u_i}}{\prod_{m=1}^{d_i} (1 - z^{v_{i,m}})},
+\]
+where $|I|$ is polynomial in the bit length of $P$, $0 \le d_i \le d$, $\epsilon_i \in \{-1, +1\}$ (more generally polynomial-bit rational weights), and $u_i, v_{i,m} \in \mathbb{Z}^d$ have polynomial bit length with every $v_{i,m} \neq 0$. Choose an integer vector $\gamma \in \mathbb{Z}^d$ satisfying $\langle \gamma, v_{i,m} \rangle \neq 0$ for all $i \in I$ and $1 \le m \le d_i$; deterministically, testing points on the moment curve $(1, k, k^2, \dots, k^{d-1})$ for $k = 0, 1, \dots, d^2 |I|$ finds such a $\gamma$ of polynomial bit length because the nonzero polynomial $\prod_{i, m} \langle (1, k, \dots, k^{d-1}), v_{i,m} \rangle$ has degree at most $(d-1) d |I|$.
+
+Introduce formal commuting variables $\tau, t, s_1, \dots, s_r$ and work in the finite-rank truncated algebra
+\[
+\mathcal{A} := \mathbb{Q}[s_1, \dots, s_r]/(s_1^2, \dots, s_r^2) \otimes \mathbb{Q}[t]/(t^{D+1}),
+\]
+whose dimension over $\mathbb{Q}$ is $2^r (D + 1) = O(D + 1)$. Substitute $z = \exp\big(\tau(\gamma + t c_0 + \sum_{j=1}^r s_j c_j)\big)$ into $g_P(z)$ and multiply by $\exp\big(\tau(\beta_0 t + \sum_{j=1}^r \beta_j s_j)\big)$. On the finite-sum side,
+\begin{align*}
+e^{\tau(\beta_0 t + \sum_{j=1}^r \beta_j s_j)} & g_P\!\left(\exp\!\left(\tau\!\left(\gamma + t c_0 + \sum_{j=1}^r s_j c_j\right)\right)\right) \\
+&= \sum_{a \in P \cap \mathbb{Z}^d} e^{\tau \langle \gamma, a \rangle} e^{\tau t(\langle c_0, a \rangle + \beta_0)} \prod_{j=1}^r \big(1 + \tau s_j(\langle c_j, a \rangle + \beta_j)\big),
+\end{align*}
+which is regular in $\tau$ and whose $[s_1 \cdots s_r t^k \tau^{k + r}]$ coefficient equals $\frac{1}{k!} \sum_{a \in P \cap \mathbb{Z}^d} \big(\prod_{j=1}^r (\langle c_j, a \rangle + \beta_j)\big) (\langle c_0, a \rangle + \beta_0)^k$ for every $0 \le k \le D$ (since the $e^{\tau \langle \gamma, a \rangle}$ factor contributes $\tau^0 = 1$ at the exact $\tau$-degree $k + r$ forced by $s_1 \cdots s_r t^k$).
+
+On the short rational-function side, for each $i \in I$ and $1 \le m \le d_i$, set $\lambda_{i,m} := \langle \gamma, v_{i,m} \rangle \in \mathbb{Z} \setminus \{0\}$ and $\omega_{i,m} := t \langle c_0, v_{i,m} \rangle + \sum_{j=1}^r s_j \langle c_j, v_{i,m} \rangle \in \mathcal{A}$ (nilpotent in $\mathcal{A}$). Then
+\[
+1 - \exp\!\big(\tau(\lambda_{i,m} + \omega_{i,m})\big) = -\tau(\lambda_{i,m} + \omega_{i,m}) \left(1 + \sum_{\ell = 1}^{\infty} \frac{(\lambda_{i,m} + \omega_{i,m})^\ell}{(\ell + 1)!}\tau^\ell\right).
+\]
+Because $\lambda_{i,m} \neq 0$ and $\omega_{i,m}$ is nilpotent in $\mathcal{A}$, the element $\lambda_{i,m} + \omega_{i,m}$ is a unit in $\mathcal{A}$ (inverted in $O(D^2)$ field operations via geometric series in $\omega_{i,m}/\lambda_{i,m}$), and the parenthesized power series in $\tau$ has constant term~$1$ in $\mathcal{A}[[\tau]]$ (inverted modulo $\tau^{d + D + r + 1}$ in time polynomial in $D$ and bit length). Because each term $i \in I$ has pole order $d_i \le d$ in $\tau$, pulling out $\tau^{-d_i}$ leaves a regular series whose $[s_1 \cdots s_r t^k \tau^{d_i + k + r}]$ coefficient requires truncating each numerator and inverted denominator factor only modulo $\tau^L$ where $L := D + d + r + 1$. For bit complexity, expanding each nilpotent scalar inverse $(\lambda_{i,m} + \omega_{i,m})^{-1}$ as a geometric series of length at most $D + r + 1$ and each unit series inverse modulo $\tau^L$ as a geometric series of length at most $L$ shows that in each short summand $i \in I$, a common denominator for all truncated coefficients divides a product of $O_{d, r}(L)$ powers of $(L + 1)!$, the denominators of $\beta_0, \dots, \beta_r$, and the nonzero integers $\lambda_{i,m}$; hence all intermediate numerators and denominators have bit length polynomial in $L$ and the input encoding size. Summing these coefficients over the polynomially many terms $i \in I$, multiplying by $k!\, a_k$, and summing over $0 \le k \le D$ evaluates $\Sigma$ exactly in deterministic time polynomial in the input bit length and $D$ (unary).
+\end{proof}
+
+\section*{Acknowledgments}
+
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\begingroup\raggedright
+\begin{thebibliography}{99}
+
+\bibitem{Bac90}
+E.~Bach,
+\emph{Explicit bounds for primality testing and related problems},
+Math.\ Comp.\ \textbf{55} (1990), no.~191, 355--380, \href{https://doi.org/10.1090/S0025-5718-1990-1023756-8}{doi:10.1090/S0025-5718-1990-1023756-8}.
+
+\bibitem{Bar94}
+A.~I.~Barvinok,
+\emph{A polynomial time algorithm for counting integral points in polyhedra when the dimension is fixed},
+Math.\ Oper.\ Res.\ \textbf{19} (1994), no.~4, 769--779, \href{https://doi.org/10.1287/moor.19.4.769}{doi:10.1287/moor.19.4.769}.
+
+\bibitem{BW03}
+A.~Barvinok and K.~Woods,
+\emph{Short rational generating functions for lattice point problems},
+J.\ Amer.\ Math.\ Soc.\ \textbf{16} (2003), no.~4, 957--979, \href{https://doi.org/10.1090/S0894-0347-03-00428-4}{doi:10.1090/S0894-0347-03-00428-4} and \href{https://arxiv.org/abs/math/0211146}{arXiv:math/0211146}.
+
+\bibitem{Ben73}
+C.~H.~Bennett,
+\emph{Logical reversibility of computation},
+IBM J.\ Res.\ Develop.\ \textbf{17} (1973), no.~6, 525--532, \href{https://doi.org/10.1147/rd.176.0525}{doi:10.1147/rd.176.0525}.
+
+\bibitem{BH97}
+G.~Brassard and P.~H\o yer,
+\emph{An exact quantum polynomial-time algorithm for Simon's problem},
+in \emph{Proc.\ 5th Israeli Symp.\ Theory Comput.\ Syst.\ (ISTCS 1997)}, IEEE, 1997, 12--23, \href{https://doi.org/10.1109/ISTCS.1997.595153}{doi:10.1109/ISTCS.1997.595153}.
+
+\bibitem{DHKW06}
+J.~A.~De~Loera, R.~Hemmecke, M.~K\"oppe, and R.~Weismantel,
+\emph{Integer polynomial optimization in fixed dimension},
+Math.\ Oper.\ Res.\ \textbf{31} (2006), no.~1, 147--153, \href{https://doi.org/10.1287/moor.1050.0169}{doi:10.1287/moor.1050.0169} and \href{https://arxiv.org/abs/math/0410111}{arXiv:math/0410111}.
+
+\bibitem{DFZQ25}
+Z.~Dong, X.~Fan, T.~Zhong, and D.~Qiu,
+\emph{Revisiting finite Abelian hidden subgroup problem and its distributed exact quantum algorithm},
+Inform.\ Sci.\ \textbf{750} (2026), 123553, \href{https://doi.org/10.1016/j.ins.2026.123553}{doi:10.1016/j.ins.2026.123553} and \href{https://arxiv.org/abs/2512.22959}{arXiv:2512.22959}.
+
+\bibitem{GM18}
+L.~Greni\'e and G.~Molteni,
+\emph{Explicit bounds for generators of the class group},
+Math.\ Comp.\ \textbf{87} (2018), no.~313, 2483--2511, \href{https://doi.org/10.1090/mcom/3281}{doi:10.1090/mcom/3281} and \href{https://arxiv.org/abs/1607.02430}{arXiv:1607.02430}.
+
+\bibitem{Gro96}
+L.~K.~Grover,
+\emph{A fast quantum mechanical algorithm for database search},
+in \emph{Proc.\ 28th Annual ACM Symp.\ Theory Comput.\ (STOC 1996)}, ACM, 1996, 212--219, \href{https://doi.org/10.1145/237814.237866}{doi:10.1145/237814.237866}.
+
+\bibitem{Hal07}
+S.~Hallgren,
+\emph{Polynomial-time quantum algorithms for Pell's equation and the principal ideal problem},
+J.\ ACM \textbf{54} (2007), no.~1, Art.~4 (preliminary version in STOC 2002), \href{https://doi.org/10.1145/1206035.1206039}{doi:10.1145/1206035.1206039}.
+
+\bibitem{II22}
+M.~Imran and G.~Ivanyos,
+\emph{An exact quantum hidden subgroup algorithm and applications to solvable groups},
+Quantum Inf.\ Comput.\ \textbf{22} (2022), no.~9--10, 770--789, \href{https://doi.org/10.26421/QIC22.9-10-4}{doi:10.26421/QIC22.9-10-4} and \href{https://arxiv.org/abs/2202.04047}{arXiv:2202.04047}.
+
+\bibitem{IMS01}
+G.~Ivanyos, F.~Magniez, and M.~Santha,
+\emph{Efficient quantum algorithms for some instances of the non-Abelian hidden subgroup problem},
+Int.\ J.\ Found.\ Comput.\ Sci.\ \textbf{14} (2003), no.~5, 723--739, \href{https://doi.org/10.1142/S0129054103001996}{doi:10.1142/S0129054103001996} and \href{https://arxiv.org/abs/quant-ph/0102014}{arXiv:quant-ph/0102014}.
+
+\bibitem{Kan26}
+M.~Kang,
+\emph{Exact discrete logarithms from a flagged polygonal transform},
+preprint (October 13, 2026), \href{https://zenodo.org/records/23350041}{\mbox{zenodo:23350041}}.
+
+\bibitem{KB79}
+R.~Kannan and A.~Bachem,
+\emph{Polynomial algorithms for computing the Smith and Hermite normal forms of an integer matrix},
+SIAM J.\ Comput.\ \textbf{8} (1979), no.~4, 499--507, \href{https://doi.org/10.1137/0208040}{doi:10.1137/0208040}.
+
+\bibitem{Kit95}
+A.~Yu.~Kitaev,
+\emph{Quantum measurements and the Abelian stabilizer problem},
+preprint (November 1995), \href{https://arxiv.org/abs/quant-ph/9511026}{arXiv:quant-ph/9511026}.
+
+\bibitem{MZ04}
+M.~Mosca and C.~Zalka,
+\emph{Exact quantum Fourier transforms and discrete logarithm algorithms},
+Int.\ J.\ Quantum Inf.\ \textbf{2} (2004), no.~1, 91--100, \href{https://doi.org/10.1142/S0219749904000109}{doi:10.1142/S0219749904000109}.
+
+\bibitem{NO09}
+H.~Nishimura and M.~Ozawa,
+\emph{Perfect computational equivalence between quantum Turing machines and finitely generated uniform quantum circuit families},
+Quantum Inf.\ Process.\ \textbf{8} (2009), 13--24, \href{https://doi.org/10.1007/s11128-008-0091-8}{doi:10.1007/s11128-008-0091-8}.
+
+\bibitem{OAI26-F}
+OpenAI,
+\emph{Exact quantum factoring over a fixed finite gate set},
+preprint (September 25, 2026), \href{https://github.com/openai/math/blob/main/preprints/Exact-quantum-factoring-over-a-fixed-finite-gate-set-September-25-2026/main.pdf}{github.com/openai/math (PDF)}.
+
+\bibitem{OAI26-ERH}
+OpenAI,
+\emph{The extended Riemann hypothesis for Dedekind zeta functions},
+preprint (December 11, 2026), \href{https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf}{github.com/openai/math (PDF)}.
+
+\bibitem{Pul26}
+A.~R.~Pullagurla,
+\emph{Exact quantum order finding in unknown-order unique-encoding finite black-box groups over a fixed finite gate set with $O(n^2)$ queries},
+preprint (December 13, 2026), \href{https://zenodo.org/records/25152802}{\mbox{zenodo:25152802}}.
+
+\bibitem{Sho97}
+P.~W.~Shor,
+\emph{Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer},
+SIAM J.\ Comput.\ \textbf{26} (1997), no.~5, 1484--1509, \href{https://doi.org/10.1137/S0097539795293172}{doi:10.1137/S0097539795293172} and \href{https://arxiv.org/abs/quant-ph/9508027}{arXiv:quant-ph/9508027}.
+
+\bibitem{Sim97}
+D.~R.~Simon,
+\emph{On the power of quantum computation},
+SIAM J.\ Comput.\ \textbf{26} (1997), no.~5, 1474--1483, \href{https://doi.org/10.1137/S0097539796298637}{doi:10.1137/S0097539796298637}.
+
+\bibitem{Tof80}
+T.~Toffoli,
+\emph{Reversible computing},
+in \emph{Automata, Languages and Programming (ICALP 1980)}, Lecture Notes in Comput.\ Sci.\ \textbf{85}, Springer, 1980, 632--644, \href{https://doi.org/10.1007/3-540-10003-2_104}{doi:10.1007/3-540-10003-2\_104}.
+
+\bibitem{Wat01}
+J.~Watrous,
+\emph{Quantum algorithms for solvable groups},
+in \emph{Proc.\ 33rd Annual ACM Symp.\ Theory Comput.\ (STOC 2001)}, ACM, 2001, 60--67, \href{https://doi.org/10.1145/380752.380759}{doi:10.1145/380752.380759}.
+
+\bibitem{Wes18}
+B.~Wesolowski,
+\emph{Generating subgroups of ray class groups with small prime ideals},
+in \emph{Proc.\ 13th Algorithmic Number Theory Symp.\ (ANTS XIII)}, The Open Book Series~\textbf{2}, no.~1, Math.\ Sci.\ Publ., 2019, 461--478, \href{https://doi.org/10.2140/obs.2019.2.461}{doi:10.2140/obs.2019.2.461} and \href{https://arxiv.org/abs/1807.01561}{arXiv:1807.01561}.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}
