@@ -1,0 +1,34 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+module
+
+import FixedGateEQP
+import RegistrySolution
+
+#check @DyadicFourier.joint_block
+#print axioms DyadicFourier.joint_block
+
+#print axioms FixedGateEQP.t01_eighth_root_phase_and_gred_reduction
+#print axioms FixedGateEQP.t02_flagged_uniform_grover_and_swap_test
+#print axioms FixedGateEQP.t03_joint_fourier_block_zero_mean_and_lcu
+#print axioms FixedGateEQP.t04_two_branch_exact_calibration
+#print axioms FixedGateEQP.t05_three_branch_signed_error_calibration
+#print axioms FixedGateEQP.t06_elem_abelian_hsp_and_totient_bound
+#print axioms FixedGateEQP.t07_polycyclic_controlled_shear_decoupling
+#print axioms FixedGateEQP.t08_polycyclic_normal_form_and_solvable_derived_bound
+#print axioms FixedGateEQP.t09_normal_hsp_structural_split_and_center_presentation
+#print axioms FixedGateEQP.t10_barvinok_moment_curve_and_nilpotent_extraction
+#print axioms FixedGateEQP.t11_real_quadratic_regulator_tent_and_fourier_recovery
+#print axioms FixedGateEQP.t12_circle_bin_partition_and_ray_sunit_exact_sequences
+
+#check @FixedGateEQP.t01_eighth_root_phase_and_gred_reduction
+#check @FixedGateEQP.t02_flagged_uniform_grover_and_swap_test
+#check @FixedGateEQP.t03_joint_fourier_block_zero_mean_and_lcu
+#check @FixedGateEQP.t04_two_branch_exact_calibration
+#check @FixedGateEQP.t05_three_branch_signed_error_calibration
+#check @FixedGateEQP.t06_elem_abelian_hsp_and_totient_bound
+#check @FixedGateEQP.t07_polycyclic_controlled_shear_decoupling
+#check @FixedGateEQP.t08_polycyclic_normal_form_and_solvable_derived_bound
+#check @FixedGateEQP.t09_normal_hsp_structural_split_and_center_presentation
+#check @FixedGateEQP.t10_barvinok_moment_curve_and_nilpotent_extraction
+#check @FixedGateEQP.t11_real_quadratic_regulator_tent_and_fourier_recovery
+#check @FixedGateEQP.t12_circle_bin_partition_and_ray_sunit_exact_sequences

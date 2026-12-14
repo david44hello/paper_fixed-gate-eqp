@@ -1,0 +1,122 @@
+version: v0.4
+project:
+  name: Gaussian-dyadic unitary Fourier blocks with exact coset cancellation
+  description: >-
+    For every prime p, dimension d ≥ 1 and precision b ≥ 3, Lean proves
+    that one finite unitary with Gaussian-dyadic entries contains a
+    Fourier block with exact zero phase sum. With δ = 2^(−b) and N = p^d,
+    its entry magnitudes lie between (1−2δ)/√N and 1/√N. For every
+    hidden subspace at once, ideal uniform input and orthogonal coset
+    labels give equal positive joint mass for block success and each
+    nonzero annihilator frequency, and zero mass outside the annihilator.
+    This covers the finite matrix part of Theorem 3.1 and the ideal
+    sampling calculation in the proof of Lemma 5.2. Auxiliary dimension
+    is unrestricted. Gate synthesis, efficiency, subgroup recovery and
+    Pell's equation are outside the comparison.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [quant-ph, math.FA]
+  msc2020: [81P68, 15B57, 43A25]
+sources:
+- title: Exact Fixed-Gate Quantum Polynomial-Time Algorithms Solve Pell's Equation, Solvable Black-Box Groups, and Hidden Subgroups
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25174493
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25174493
+  relationship: formalizes
+  note: >-
+    Public v1.03 TeX, lines 241, 278–293 and 557–572. Dyadics,
+    the matrix estimates in Theorem 3.1 and the nonzero-frequency
+    law in the proof of Lemma 5.2 specialized to u = q = 1.
+- title: On the Power of Quantum Computation
+  authors: [Daniel R. Simon]
+  id: 10.1137/S0097539796298637
+  type: paper
+  location: https://doi.org/10.1137/S0097539796298637
+  relationship: background
+  note: Simon's binary hidden-period problem is a precursor of the subspace sampling problem.
+- title: An exact quantum hidden subgroup algorithm and applications to solvable groups
+  authors: [Muhammad Imran, Gábor Ivanyos]
+  id: 10.26421/QIC22.9-10-4
+  type: paper
+  location: https://doi.org/10.26421/QIC22.9-10-4
+  relationship: background
+  note: Earlier exact hidden subgroup algorithms using modular Fourier transforms.
+related_formalizations:
+- id: lean/FixedGateEQP/Theorems/T03_JointFourierLCU.lean
+  relationship: extends
+  note: >-
+    The supporting result corrects the phase sum and gives matrix
+    estimates under approximation hypotheses. The comparison constructs
+    the approximants and a unitary completion by a separate proof.
+- id: lean/FixedGateEQP/Theorems/T06_ElemAbelianHSP.lean
+  relationship: adapts
+  note: >-
+    The comparison rederives the translation argument in a common
+    averaging lemma and includes the normalization and positivity of
+    the joint mass. Neither supporting file is imported.
+status:
+  completeness: partial
+  scope: >-
+    DyadicFourier.joint_block is the sole comparison. Its only
+    hypotheses are primality and the lower bounds on d and b.
+    RegistrySolution imports only Mathlib. It supplies the scalar,
+    phase table, exact unitary and simultaneous law. RegistryChallenge
+    has one comparison placeholder. The proof and the twelve supporting
+    results contain no open proofs or custom axioms. The supporting
+    library includes conditional deductions such as the linear
+    combination estimates in t03 and the quotient equivalence in t12.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    tool_setup: >-
+      Under the author's direction Google Gemini wrote the supporting
+      library. OpenAI Codex developed the separate matrix construction,
+      sampling proof and comparison package. Separate OpenAI Codex and
+      Google Gemini sessions independently reviewed the statement and
+      its mathematical scope. No human review is claimed.
+fidelity:
+  divergences: >-
+    The finite proof uses dyadic rounding, exact correction at residue
+    zero, convergence and a sum of rank-one Gram matrices in place of
+    the efficient circuit construction. Gaussian-dyadic entries throughout
+    the unitary and the upper entry bound are additional matrix conclusions.
+    The ideal law includes b = 3 where the application uses b ≥ 4.
+    The joint mass is measured before division by block success.
+    No law at zero or dyadicity of the ideal mass is asserted. The
+    paper uses a preparation factor u in its divisibility argument.
+    There is no bound on workspace, denominator, runtime or gate count,
+    and no proof of the oracle algorithm, basis recovery or Pell solver
+    in this comparison.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex
+  - Google Gemini
+  notes: >-
+    Independent sessions checked the phase and matrix bounds, order
+    of quantifiers, both unitary identities, coset multiplicity and
+    ideal joint mass against the paper.
+alignment:
+  namespace: DyadicFourier
+  statements:
+  - source: >-
+      For a prime p and integers d ≥ 1, b ≥ 3 set N = p^d and δ = 2^(−b).
+      There are a positive dyadic α with |α√N − (1−δ)| ≤ δ² and a
+      Gaussian-dyadic function φ on F_p with sum zero,
+      |φ(t) − exp(2πit/p)| ≤ δ² for every residue t, and dyadic
+      S = ∑ₜ |φ(t)|² ≥ p(1−2δ²). For x,y in F_p^d, M(y,x) = α φ(y·x)
+      satisfies (1−2δ)/√N ≤ |M(y,x)| ≤ 1/√N. Some finite square
+      Gaussian-dyadic U satisfies U†U = UU† = I and
+      U(dst(y),src(x)) = M(y,x) for injective index maps src and dst.
+      For every subspace H and y ≠ 0 the joint mass
+      ∑ₓ |∑_{h∈H} M(y,x+h)|² / (N |H|) for ideal u = q = 1 equals
+      α² |H| S / p > 0 if y·h = 0 for all h in H, and zero otherwise.
+    lean: DyadicFourier.joint_block
+    module: RegistryChallenge
+    status: proved
