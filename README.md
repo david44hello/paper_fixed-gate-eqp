@@ -11,7 +11,7 @@ Author: Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568
     3. The normal hidden subgroup problem on uniquely encoded finite solvable black-box groups.
     4. Real-quadratic irrational period finding, compact Pell's equation, fundamental units, regulators to unary precision, and the quadratic Principal Ideal Problem.
     5. Ideal, ray, and narrow class groups, together with compact unit and $S$-unit groups, of every quadratic number field.
-  - **Preprints:** Zenodo Concept DOI and Hexagon links added upon public release.
+  - **Preprints:** Zenodo Concept DOI [`https://doi.org/10.5281/zenodo.25174493`](https://doi.org/10.5281/zenodo.25174493) (v1.03 record `10.5281/zenodo.25174494`); Hexagon [`https://hexagonmath.org/2612.01916`](https://hexagonmath.org/2612.01916) (`hexagon:2612.01916`).
 
 ## What is in this repository
 
