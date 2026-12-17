@@ -39,17 +39,25 @@
 
 \title[Exact Fixed-Gate Quantum Polynomial-Time Algorithms]{Exact Fixed-Gate Quantum Polynomial-Time Algorithms Solve Pell's Equation, Solvable Black-Box Groups, and Hidden Subgroups}
 \author{Dave Goel}
-\dedicatory{\normalfont\footnotesize First version: December 13, 2026. This version: December 13, 2026.}
+\dedicatory{\normalfont\footnotesize First version: December 13, 2026.\textsuperscript{\normalfont 1}\quad This version: December 17, 2026.}
 \subjclass[2020]{Primary 81P68, 68Q12, 11Y16; Secondary 11R29, 20D10, 11D09}
 \keywords{exact quantum polynomial time, fixed finite gate set, hidden subgroup problem, solvable black-box groups, Pell's equation, principal ideal problem, quadratic class groups}
 
 \begin{document}
 
 \begin{abstract}
-We prove that uniform polynomial-time families of exact quantum circuits over the single fixed finite gate set $\mathcal{G}_0 = \{\mathrm{NOT}, \mathrm{CNOT}, \mathrm{Toffoli}, \mathsf{H}, \mathsf{S}\}$ (with inverses and singly controlled versions)---using no runtime rotations, no modular Fourier gate oracles, and no postselection---solve five central problems in quantum algebra and algebraic number theory with probability identically~$1$: (1)~finite abelian and finite-index $\mathbb{Z}^n$-lattice hidden subgroup problems with arbitrary binary orders and orthogonal state oracles; (2)~the standard classical-output tasks on uniquely encoded finite solvable black-box groups (solvability recognition, prime polycyclic series, order, membership, coordinates, derived series, and abelian quotients) without supplied prime factors or Fourier oracles; (3)~the normal hidden subgroup problem on uniquely encoded finite solvable black-box groups; (4)~real-quadratic irrational period finding, Pell's equation, fundamental units, and the Principal Ideal Problem (in compact representation, with regulators to unary precision); and (5)~ideal, ray, and narrow class groups, together with unit and $S$-unit groups, of every quadratic number field.
+We prove that uniform polynomial-time families of exact quantum circuits over the single fixed finite gate set $\mathcal{G}_0 = \{\mathrm{NOT}, \mathrm{CNOT}, \mathrm{Toffoli}, \mathsf{H}, \mathsf{S}\}$ (with inverses and singly controlled versions)---using no runtime rotations, no modular Fourier gate oracles, and no postselection---solve five central problems in quantum algebra and algebraic number theory with probability identically~$1$: (1)~finite abelian and finite-index $\mathbb{Z}^n$-lattice hidden subgroup problems with arbitrary binary orders and orthogonal state oracles; (2)~the standard classical-output tasks on uniquely encoded finite solvable black-box groups (solvability recognition, prime polycyclic series, order, membership, coordinates, derived series, and abelian quotients) without supplied prime factors or Fourier oracles; (3)~the normal hidden subgroup problem on uniquely encoded finite solvable black-box groups; (4)~real-quadratic irrational period finding, Pell's equation, fundamental units, and the Principal Ideal Problem (in compact representation, with regulators to unary precision); and (5)~ideal, ray, and narrow class groups, together with unit and $S$-unit groups, of every quadratic number field. Elementary steps of the proofs are verified in Lean.\footnotemark[2]
 \end{abstract}
 
 \maketitle
+\footnotetext[1]{\fontsize{7.0}{8.1}\selectfont\raggedright Public chronology (all times UTC):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]
+\item 2026-12-14, 03:05:35 UTC --- v1 (GitHub, first public release): Full PDF and \LaTeX{} source posted publicly (\href{https://github.com/david44hello/paper_fixed-gate-eqp}{\texttt{github.com/david44hello/paper\_fixed-gate-eqp}}).
+\item 2026-12-14, 03:08:19 UTC --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25174494}{doi:10.5281/zenodo.25174494} (latest version at \href{https://doi.org/10.5281/zenodo.25174493}{doi:10.5281/zenodo.25174493}).
+\item 2026-12-14, 03:12:23 UTC --- v1 (Hexagon Math): Submitted as \href{https://hexagonmath.org/2612.01916v1}{hexagon:2612.01916v1} (published live at 13:47:33 UTC the same day).
+\item 2026-12-14, 05:29:23 UTC --- Lean 4 formalization (GitHub tag \texttt{v2.01}): Added verified Lean 4 formalization (\href{https://github.com/david44hello/paper_fixed-gate-eqp/tree/v2.01/lean}{\texttt{github.com/david44hello/paper\_fixed-gate-eqp/tree/v2.01/lean}}).
+\end{itemize}}
+\footnotetext[2]{\fontsize{7.0}{8.1}\selectfont Elementary steps of the proofs are formalized in Lean~4 (zero custom axioms; checked with \texttt{lake comparator} using \texttt{nanoda 0.4.32}; Lean source: \href{https://github.com/david44hello/paper_fixed-gate-eqp/tree/v2.01/lean}{\texttt{github.com/david44hello/paper\_fixed-gate-eqp/tree/v2.01/lean}}). Details: for every prime $p$, dimension $d \ge 1$ and precision $b \ge 3$, one finite Gaussian-dyadic unitary contains the approximating Fourier block of Theorem~\ref{thm:joint-fourier} with an exactly zero-sum phase table, and for ideal input and orthogonal coset labels the joint mass of block success and each nonzero output in the proof of Lemma~\ref{lem:elem-hsp} is positive and uniform on the annihilator of every hidden subspace and zero elsewhere. Twelve supporting components are formalized separately under their displayed hypotheses: the gate identities of Lemma~\ref{lem:gaussian-dyadic}, the calibrations of Corollary~\ref{cor:scalar-uniform} and Lemmas~\ref{lem:two-branch}, \ref{lem:three-branch} and~\ref{lem:swap}, the extraction step of Lemma~\ref{lem:barvinok-sum}, the coset and totient bounds of Lemmas~\ref{lem:elem-hsp} and~\ref{lem:unknown-period}, the shear and normal-form steps of Lemmas~\ref{lem:polycyclic-prep} and~\ref{lem:membership}, the structural split and center presentation of Theorem~\ref{thm:3} and Lemma~\ref{lem:slp-center}, the unit and tent-kernel estimates of Theorem~\ref{thm:4}, and the circle-bin and exact-sequence steps of Theorem~\ref{thm:5}. Uniform gate synthesis, size and time bounds, subgroup and basis recovery, and the end-to-end algorithms of Theorems~\ref{thm:1}--\ref{thm:5} remain outside the Lean comparison.}
 
 \section{Introduction and Main Results}\label{sec:intro}
 
@@ -1151,7 +1159,7 @@ Because $\lambda_{i,m} \neq 0$ and $\omega_{i,m}$ is nilpotent in $\mathcal{A}$,
 
 \section*{Acknowledgments}
 
-This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
 
 \begingroup\raggedright
 \begin{thebibliography}{99}
