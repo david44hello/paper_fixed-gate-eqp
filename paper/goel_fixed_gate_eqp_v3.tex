@@ -2,14 +2,14 @@
 
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype}
-\usepackage{amsmath,amssymb,amsthm,bm,booktabs,tabularx,placeins,enumitem,needspace}
+\usepackage{amsmath,amssymb,amsthm,bm,booktabs,tabularx,placeins,enumitem,needspace,etoolbox}
 \usepackage[margin=1in]{geometry}
 \setlist{topsep=3pt,itemsep=2pt,parsep=0pt,leftmargin=1.8em}
 \usepackage{tikz}
 \usetikzlibrary{patterns,arrows.meta,positioning,calc,shapes.geometric}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
-\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
 
 \hypersetup{
   pdftitle={Exact Fixed-Gate Quantum Polynomial-Time Algorithms Solve Pell's Equation, Solvable Black-Box Groups, and Hidden Subgroups},
@@ -29,6 +29,8 @@
 \newtheorem*{remark}{Remark}
 
 \allowdisplaybreaks
+\dimen\footins=9.2in
+\skip\footins=6pt plus 4pt minus 2pt
 
 \newcommand{\Ggate}{\mathcal{G}_0}
 \newcommand{\Hgate}{\mathsf{H}}
@@ -39,25 +41,36 @@
 
 \title[Exact Fixed-Gate Quantum Polynomial-Time Algorithms]{Exact Fixed-Gate Quantum Polynomial-Time Algorithms Solve Pell's Equation, Solvable Black-Box Groups, and Hidden Subgroups}
 \author{Dave Goel}
-\dedicatory{\normalfont\footnotesize First version: December 13, 2026.\textsuperscript{\normalfont 1}\quad This version: December 17, 2026.}
 \subjclass[2020]{Primary 81P68, 68Q12, 11Y16; Secondary 11R29, 20D10, 11D09}
 \keywords{exact quantum polynomial time, fixed finite gate set, hidden subgroup problem, solvable black-box groups, Pell's equation, principal ideal problem, quadratic class groups}
 
+\makeatletter
+\patchcmd{\@maketitle}{\vspace{24\p@}}{\vspace{6\p@}}{}{}
+\makeatother
 \begin{document}
 
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\vspace{-1.3\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25174494}{December 13, 2026}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/ALUAJ.EGILK}{mathpreprints.org/ALUAJ.EGILK}
+\end{center}
+\vspace{0.05\baselineskip}
+
 \begin{abstract}
-We prove that uniform polynomial-time families of exact quantum circuits over the single fixed finite gate set $\mathcal{G}_0 = \{\mathrm{NOT}, \mathrm{CNOT}, \mathrm{Toffoli}, \mathsf{H}, \mathsf{S}\}$ (with inverses and singly controlled versions)---using no runtime rotations, no modular Fourier gate oracles, and no postselection---solve five central problems in quantum algebra and algebraic number theory with probability identically~$1$: (1)~finite abelian and finite-index $\mathbb{Z}^n$-lattice hidden subgroup problems with arbitrary binary orders and orthogonal state oracles; (2)~the standard classical-output tasks on uniquely encoded finite solvable black-box groups (solvability recognition, prime polycyclic series, order, membership, coordinates, derived series, and abelian quotients) without supplied prime factors or Fourier oracles; (3)~the normal hidden subgroup problem on uniquely encoded finite solvable black-box groups; (4)~real-quadratic irrational period finding, Pell's equation, fundamental units, and the Principal Ideal Problem (in compact representation, with regulators to unary precision); and (5)~ideal, ray, and narrow class groups, together with unit and $S$-unit groups, of every quadratic number field. Elementary steps of the proofs are verified in Lean.\footnotemark[2]
+We prove that uniform polynomial-time families of exact quantum circuits over the single fixed finite gate set $\mathcal{G}_0 = \{\mathrm{NOT}, \mathrm{CNOT}, \mathrm{Toffoli}, \mathsf{H}, \mathsf{S}\}$ (with inverses and singly controlled versions)---using no runtime rotations, no modular Fourier gate oracles, and no postselection---solve five central problems in quantum algebra and algebraic number theory with probability identically~$1$: (1)~finite abelian and finite-index $\mathbb{Z}^n$-lattice hidden subgroup problems with arbitrary binary orders and orthogonal state oracles; (2)~the standard classical-output tasks on uniquely encoded finite solvable black-box groups (solvability recognition, prime polycyclic series, order, membership, coordinates, derived series, and abelian quotients) without supplied prime factors or Fourier oracles; (3)~the normal hidden subgroup problem on uniquely encoded finite solvable black-box groups; (4)~real-quadratic irrational period finding, Pell's equation, fundamental units, and the Principal Ideal Problem (in compact representation, with regulators to unary precision); and (5)~ideal, ray, and narrow class groups, together with unit and $S$-unit groups, of every quadratic number field.\footnotemark[2]
 \end{abstract}
 
-\maketitle
-\footnotetext[1]{\fontsize{7.0}{8.1}\selectfont\raggedright Public chronology (all times UTC):
-\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]
-\item 2026-12-14, 03:05:35 UTC --- v1 (GitHub, first public release): Full PDF and \LaTeX{} source posted publicly (\href{https://github.com/david44hello/paper_fixed-gate-eqp}{\texttt{github.com/david44hello/paper\_fixed-gate-eqp}}).
-\item 2026-12-14, 03:08:19 UTC --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25174494}{doi:10.5281/zenodo.25174494} (latest version at \href{https://doi.org/10.5281/zenodo.25174493}{doi:10.5281/zenodo.25174493}).
-\item 2026-12-14, 03:12:23 UTC --- v1 (Hexagon Math): Submitted as \href{https://hexagonmath.org/2612.01916v1}{hexagon:2612.01916v1} (published live at 13:47:33 UTC the same day).
-\item 2026-12-14, 05:29:23 UTC --- Lean 4 formalization (GitHub tag \texttt{v2.01}): Added verified Lean 4 formalization (\href{https://github.com/david44hello/paper_fixed-gate-eqp/tree/v2.01/lean}{\texttt{github.com/david44hello/paper\_fixed-gate-eqp/tree/v2.01/lean}}).
+\footnotetext[1]{\fontsize{7.0}{8.1}\selectfont\raggedright Public chronology (UTC):
+\begin{itemize}[leftmargin=1.05em,topsep=0.4pt,itemsep=0.15pt,parsep=0pt]
+\item \textbf{2026-12-14, 03:08 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25174494}{doi:10.5281/zenodo.25174494} (latest \href{https://doi.org/10.5281/zenodo.25174493}{25174493}) $\cdot$ \href{https://github.com/david44hello/paper_fixed-gate-eqp/tree/v1.03}{GitHub v1.03} $\cdot$ \href{https://hexagonmath.org/2612.01916v1}{Hexagon~2612.01916v1}
+\item \textbf{2026-12-14, 05:29 UTC} --- Lean~4 (\texttt{v2.01}): \href{https://github.com/david44hello/paper_fixed-gate-eqp/tree/v2.01/lean}{GitHub v2.01}
+\item \textbf{2026-12-17, 21:25 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25345592}{doi:10.5281/zenodo.25345592} $\cdot$ \href{https://github.com/david44hello/paper_fixed-gate-eqp}{GitHub v2}
+\item \textbf{2026-12-23, 13:05 UTC} --- v3: \href{https://doi.org/10.5281/zenodo.25450862}{doi:10.5281/zenodo.25450862} $\cdot$ \href{https://github.com/david44hello/paper_fixed-gate-eqp/tree/v3}{GitHub v3}
 \end{itemize}}
-\footnotetext[2]{\fontsize{7.0}{8.1}\selectfont Elementary steps of the proofs are formalized in Lean~4 (zero custom axioms; checked with \texttt{lake comparator} using \texttt{nanoda 0.4.32}; Lean source: \href{https://github.com/david44hello/paper_fixed-gate-eqp/tree/v2.01/lean}{\texttt{github.com/david44hello/paper\_fixed-gate-eqp/tree/v2.01/lean}}). Details: for every prime $p$, dimension $d \ge 1$ and precision $b \ge 3$, one finite Gaussian-dyadic unitary contains the approximating Fourier block of Theorem~\ref{thm:joint-fourier} with an exactly zero-sum phase table, and for ideal input and orthogonal coset labels the joint mass of block success and each nonzero output in the proof of Lemma~\ref{lem:elem-hsp} is positive and uniform on the annihilator of every hidden subspace and zero elsewhere. Twelve supporting components are formalized separately under their displayed hypotheses: the gate identities of Lemma~\ref{lem:gaussian-dyadic}, the calibrations of Corollary~\ref{cor:scalar-uniform} and Lemmas~\ref{lem:two-branch}, \ref{lem:three-branch} and~\ref{lem:swap}, the extraction step of Lemma~\ref{lem:barvinok-sum}, the coset and totient bounds of Lemmas~\ref{lem:elem-hsp} and~\ref{lem:unknown-period}, the shear and normal-form steps of Lemmas~\ref{lem:polycyclic-prep} and~\ref{lem:membership}, the structural split and center presentation of Theorem~\ref{thm:3} and Lemma~\ref{lem:slp-center}, the unit and tent-kernel estimates of Theorem~\ref{thm:4}, and the circle-bin and exact-sequence steps of Theorem~\ref{thm:5}. Uniform gate synthesis, size and time bounds, subgroup and basis recovery, and the end-to-end algorithms of Theorems~\ref{thm:1}--\ref{thm:5} remain outside the Lean comparison.}
+\footnotetext[2]{\fontsize{7.0}{8.1}\selectfont Lean~4 source: \url{https://github.com/david44hello/paper_fixed-gate-eqp/tree/v2.01/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32; registered on Palomar at \url{https://palomar-registry.org/entry?id=PALOMAR-2026-12-18-000040&version=1} ). Theorem~\ref{thm:joint-fourier}'s finite Gaussian-dyadic unitary existence and Lemma~\ref{lem:elem-hsp}'s ideal coset-mass law are proved unconditionally in one compared statement (\texttt{DyadicFourier.joint\_block}) using only Lean's three standard axioms: for every prime $p$, dimension $d \ge 1$, and precision $b \ge 3$, a finite Gaussian-dyadic unitary (of unrestricted auxiliary dimension) contains the approximating Fourier block of Theorem~\ref{thm:joint-fourier} with an exact zero-sum phase table, both entry bounds, and a dyadic squared-norm bound, and for ideal input ($u = q = 1$) and orthogonal coset labels the joint mass of block success and each nonzero output in the proof of Lemma~\ref{lem:elem-hsp} is positive and uniform on the annihilator of every hidden subspace and zero elsewhere. Twelve supporting library components in the same repository (outside the \texttt{lake comparator} target, checked with \texttt{nanoda}~0.4.32, no custom Lean axioms) are formalized separately under their displayed hypotheses: the gate identities of Lemma~\ref{lem:gaussian-dyadic}, the LCU bounds of Theorem~\ref{thm:joint-fourier}, the calibrations of Corollary~\ref{cor:scalar-uniform} and Lemmas~\ref{lem:two-branch}, \ref{lem:three-branch}, and~\ref{lem:swap}, the extraction step of Lemma~\ref{lem:barvinok-sum}, the coset and totient bounds of Lemmas~\ref{lem:elem-hsp} and~\ref{lem:unknown-period}, the shear and normal-form steps of Lemmas~\ref{lem:polycyclic-prep} and~\ref{lem:membership}, the structural split and center presentation of Theorem~\ref{thm:3} and Lemma~\ref{lem:slp-center}, the unit and tent-kernel estimates of Theorem~\ref{thm:4}, and the circle-bin and exact-sequence steps of Theorem~\ref{thm:5} and Corollary~\ref{cor:5.1}. Uniform gate synthesis, workspace/size/time bounds, subgroup and basis recovery, and the end-to-end algorithms of Theorems~\ref{thm:1}--\ref{thm:5} and Corollary~\ref{cor:5.1} are not formalized as stated.}
+\setcounter{footnote}{2}
 
 \section{Introduction and Main Results}\label{sec:intro}
 
@@ -69,114 +82,144 @@ Exact quantum polynomial time ($\EQP$) demands worst-case polynomial circuit siz
 
 \begin{figure}[t!]
 \centering
-\begin{tikzpicture}[font=\scriptsize, >=Stealth, scale=0.95, transform shape]
-  \definecolor{newdark}{RGB}{18,104,58}
-  \definecolor{priorpale}{RGB}{198,234,208}
-  \definecolor{softgray}{RGB}{236,240,244}
-  \definecolor{nonred}{RGB}{182,36,36}
+\begin{tikzpicture}[font=\scriptsize, >=Stealth, x=1cm, y=1cm]
+  \definecolor{greenproved}{HTML}{15803D}
+  \definecolor{greenprior}{HTML}{059669}
+  \definecolor{greenpriorfill}{HTML}{D1FAE5}
+  \definecolor{grayopen}{HTML}{E2E8F0}
+  \definecolor{grayopenedge}{HTML}{64748B}
+  \definecolor{ink}{HTML}{111827}
+  \definecolor{inkmuted}{HTML}{4B5563}
 
-  \node[anchor=center, font=\footnotesize\bfseries] at (7.05, 6.72) {(a) Resolution map: $\mathsf{BQP}$ vs.\ $\mathrm{QFT}_m$-oracle $\mathsf{EQP}$ vs.\ fixed-gate $\mathsf{EQP}$ over $\mathcal{G}_0$};
+  \fill[greenpriorfill] (2.25, 13.78) rectangle (2.70, 14.04);
+  \draw[greenprior, thick] (2.25, 13.78) rectangle (2.70, 14.04);
+  \node[anchor=west, font=\fontsize{8.0}{9.0}\selectfont, text=ink] at (2.82, 13.91) {Previously known};
 
-  \fill[priorpale] (0.0, 6.08) rectangle (0.40, 6.32); \draw[newdark!65] (0.0, 6.08) rectangle (0.40, 6.32);
-  \node[anchor=west, font=\fontsize{6.3}{7.1}\selectfont] at (0.48, 6.20) {Prior polynomial-time};
+  \fill[grayopen] (6.20, 13.78) rectangle (6.65, 14.04);
+  \draw[grayopenedge, dashed, thick] (6.20, 13.78) rectangle (6.65, 14.04);
+  \node[anchor=west, font=\fontsize{8.0}{9.0}\selectfont, text=ink] at (6.77, 13.91) {Open};
 
-  \fill[white] (3.85, 6.08) rectangle (4.25, 6.32); \draw[black!55, dashed] (3.85, 6.08) rectangle (4.25, 6.32);
-  \node[anchor=west, font=\fontsize{6.3}{7.1}\selectfont] at (4.33, 6.20) {Previously open};
+  \fill[greenproved] (8.45, 13.78) rectangle (8.90, 14.04);
+  \draw[greenproved, thick] (8.45, 13.78) rectangle (8.90, 14.04);
+  \node[anchor=west, font=\fontsize{8.0}{9.0}\selectfont\bfseries, text=greenproved] at (9.02, 13.91) {Proved in this paper ($\Pr = 1$ over $\mathcal{G}_0$)};
 
-  \fill[newdark] (7.20, 6.08) rectangle (7.60, 6.32); \draw[newdark, thick] (7.20, 6.08) rectangle (7.60, 6.32);
-  \node[anchor=west, font=\fontsize{6.3}{7.1}\selectfont\bfseries] at (7.68, 6.20) {NEW: Fixed-gate $\mathsf{EQP}$ over $\mathcal{G}_0$ (This paper)};
+  \node[align=center, font=\fontsize{7.8}{8.8}\selectfont\bfseries, text=ink] at (5.25, 13.02) {Bounded-error $\mathsf{BQP}$\\[-1pt]\normalfont\fontsize{6.8}{7.8}\selectfont\color{inkmuted}(error $\varepsilon > 0$)};
+  \node[align=center, font=\fontsize{7.8}{8.8}\selectfont\bfseries, text=ink] at (8.70, 13.02) {Rotation / $\mathrm{QFT}_m$ $\mathsf{EQP}$\\[-1pt]\normalfont\fontsize{6.8}{7.8}\selectfont\color{inkmuted}(runtime angles / $\mathrm{QFT}_m$)};
+  \node[align=center, font=\fontsize{7.8}{8.8}\selectfont\bfseries, text=greenproved] at (12.95, 13.02) {Fixed-gate $\mathsf{EQP}$ over $\mathcal{G}_0$\\[-1pt]\normalfont\fontsize{6.8}{7.8}\selectfont\color{inkmuted}(amplitudes in $\mathbb{Z}[i, 1/\sqrt{2}]$)};
 
-  \node[align=center, font=\fontsize{6.2}{7.0}\selectfont\bfseries] at (4.65, 5.56) {Bounded-error $\mathsf{BQP}$\\(error $\varepsilon > 0$)};
-  \node[align=center, font=\fontsize{6.2}{7.0}\selectfont\bfseries] at (7.85, 5.56) {Continuous / $\mathrm{QFT}_m$ $\mathsf{EQP}$\\(rotations or oracle)};
-  \node[align=center, font=\fontsize{6.2}{7.0}\selectfont\bfseries, text=newdark] at (11.85, 5.56) {Fixed-gate $\mathsf{EQP}$ over $\mathcal{G}_0$\\($\Pr = 1$, no rotations/oracles)};
+  \node[anchor=west, font=\fontsize{9.2}{10.2}\selectfont\bfseries, text=ink] at (0.0, 12.18) {(a) Previously known};
 
-  \node[anchor=east, align=right, font=\scriptsize\bfseries] at (3.05, 4.70) {Finite Abelian \&\\$\mathbb{Z}^n$-Lattice HSP};
-  \fill[priorpale] (3.20, 4.25) rectangle (6.10, 5.15); \draw[newdark!65] (3.20, 4.25) rectangle (6.10, 5.15);
-  \node[align=center, font=\fontsize{5.8}{6.8}\selectfont, text=newdark!85!black] at (4.65, 4.70) {Prior (Shor / Kitaev)\\bounded error};
-  \fill[priorpale] (6.25, 4.25) rectangle (9.45, 5.15); \draw[newdark!65] (6.25, 4.25) rectangle (9.45, 5.15);
-  \node[align=center, font=\fontsize{5.4}{6.3}\selectfont, text=newdark!85!black] at (7.85, 4.70) {Prior: Brassard--H\o yer,\\Mosca--Zalka, Dong et al.,\\Imran--Ivanyos};
-  \fill[newdark] (9.60, 4.25) rectangle (14.10, 5.15); \draw[newdark, very thick] (9.60, 4.25) rectangle (14.10, 5.15);
-  \node[align=center, font=\fontsize{5.5}{6.6}\selectfont\bfseries, text=white] at (11.85, 4.70) {NEW (Thm~\ref*{thm:1}): All binary orders\\\& state oracles (extends 1-element\\OpenAI / Pullagurla / Kang cases)};
+  \draw[grayopenedge!80, dashed, thick] (6.85, 7.18) -- (6.85, 12.00);
+  \draw[grayopenedge!80, dashed, thick] (10.55, 7.18) -- (10.55, 12.00);
 
-  \node[anchor=east, align=right, font=\scriptsize\bfseries] at (3.05, 3.65) {Solvable Black-Box\\Groups (unique enc.)};
-  \fill[priorpale] (3.20, 3.20) rectangle (6.10, 4.10); \draw[newdark!65] (3.20, 3.20) rectangle (6.10, 4.10);
-  \node[align=center, font=\fontsize{5.8}{6.8}\selectfont, text=newdark!85!black] at (4.65, 3.65) {Prior: Watrous (2001)\\bounded error};
-  \fill[priorpale] (6.25, 3.20) rectangle (9.45, 4.10); \draw[newdark!65] (6.25, 3.20) rectangle (9.45, 4.10);
-  \node[align=center, font=\fontsize{5.5}{6.5}\selectfont, text=newdark!85!black] at (7.85, 3.65) {Prior: Imran--Ivanyos (2022)\\(needs $\mathrm{QFT}_m$ \& $|G| \mid m^k$)};
-  \fill[newdark] (9.60, 3.20) rectangle (14.10, 4.10); \draw[newdark, very thick] (9.60, 3.20) rectangle (14.10, 4.10);
-  \node[align=center, font=\fontsize{5.5}{6.6}\selectfont\bfseries, text=white] at (11.85, 3.65) {NEW (Thm~\ref*{thm:2}): Listed classical tasks,\\zero prime list or $\mathrm{QFT}_m$ oracle\\(controlled shear Lem.~\ref*{lem:polycyclic-prep})};
+  \node[anchor=east, align=right, font=\fontsize{7.8}{8.8}\selectfont\bfseries, text=ink] at (3.48, 11.45) {Abelian \&\\$\mathbb{Z}^n$-lattice HSP};
+  \fill[greenpriorfill] (3.65, 11.08) rectangle (11.75, 11.82);
+  \draw[greenprior, semithick] (3.65, 11.08) rectangle (11.75, 11.82);
+  \draw[greenprior!55, dashed] (6.85, 11.08) -- (6.85, 11.82);
+  \draw[greenprior!55, dashed] (10.55, 11.08) -- (10.55, 11.82);
+  \node[align=center, font=\fontsize{7.5}{8.5}\selectfont, text=ink] at (5.25, 11.45) {Shor; Kitaev};
+  \node[align=center, font=\fontsize{7.2}{8.2}\selectfont, text=ink] at (8.70, 11.45) {Brassard--H\o yer et al.};
+  \node[align=center, font=\fontsize{6.6}{7.4}\selectfont, text=ink] at (11.15, 11.45) {1-elem.};
+  \fill[grayopen] (11.75, 11.08) rectangle (15.35, 11.82);
+  \draw[grayopenedge, dashed, semithick] (11.75, 11.08) rectangle (15.35, 11.82);
+  \node[align=center, font=\fontsize{8.0}{9.0}\selectfont\bfseries, text=inkmuted] at (13.55, 11.45) {?\quad Open};
 
-  \node[anchor=east, align=right, font=\scriptsize\bfseries] at (3.05, 2.60) {Normal HSP in\\Solvable Groups};
-  \fill[priorpale] (3.20, 2.15) rectangle (6.10, 3.05); \draw[newdark!65] (3.20, 2.15) rectangle (6.10, 3.05);
-  \node[align=center, font=\fontsize{5.7}{6.7}\selectfont, text=newdark!85!black] at (4.65, 2.60) {Prior: Ivanyos--Magniez--\\Santha (2003), $\mathsf{BQP}$};
-  \fill[white] (6.25, 2.15) rectangle (9.45, 3.05); \draw[black!55, dashed] (6.25, 2.15) rectangle (9.45, 3.05);
-  \node[align=center, font=\fontsize{5.7}{6.7}\selectfont, text=black!75] at (7.85, 2.60) {Open in $\mathsf{EQP}$\\(no exact normal-HSP lift)};
-  \fill[newdark] (9.60, 2.15) rectangle (14.10, 3.05); \draw[newdark, very thick] (9.60, 2.15) rectangle (14.10, 3.05);
-  \node[align=center, font=\fontsize{5.5}{6.6}\selectfont\bfseries, text=white] at (11.85, 2.60) {NEW (Thm~\ref*{thm:3}): Exact normal HSP\\shared-DAG SLP $O(\ell^4)$,\\constant nesting depth $4$};
+  \node[anchor=east, align=right, font=\fontsize{7.8}{8.8}\selectfont\bfseries, text=ink] at (3.48, 10.51) {Solvable\\black-box groups};
+  \fill[greenpriorfill] (3.65, 10.14) rectangle (10.55, 10.88);
+  \draw[greenprior, semithick] (3.65, 10.14) rectangle (10.55, 10.88);
+  \draw[greenprior!55, dashed] (6.85, 10.14) -- (6.85, 10.88);
+  \node[align=center, font=\fontsize{7.5}{8.5}\selectfont, text=ink] at (5.25, 10.51) {Watrous (2001)};
+  \node[align=center, font=\fontsize{7.2}{8.1}\selectfont, text=ink] at (8.70, 10.51) {Imran--Ivanyos ($|G| \mid m^k$)};
+  \fill[grayopen] (10.55, 10.14) rectangle (15.35, 10.88);
+  \draw[grayopenedge, dashed, semithick] (10.55, 10.14) rectangle (15.35, 10.88);
+  \node[align=center, font=\fontsize{8.0}{9.0}\selectfont\bfseries, text=inkmuted] at (12.95, 10.51) {?\quad Open};
 
-  \node[anchor=east, align=right, font=\scriptsize\bfseries] at (3.05, 1.55) {Pell's Equation,\\Units \& PIP};
-  \fill[priorpale] (3.20, 1.10) rectangle (6.10, 2.00); \draw[newdark!65] (3.20, 1.10) rectangle (6.10, 2.00);
-  \node[align=center, font=\fontsize{5.8}{6.8}\selectfont, text=newdark!85!black] at (4.65, 1.55) {Prior: Hallgren (2007)\\bounded error};
-  \fill[white] (6.25, 1.10) rectangle (9.45, 2.00); \draw[black!55, dashed] (6.25, 1.10) rectangle (9.45, 2.00);
-  \node[align=center, font=\fontsize{5.7}{6.7}\selectfont, text=black!75] at (7.85, 1.55) {Open in $\mathsf{EQP}$\\(irrational period leakage)};
-  \fill[newdark] (9.60, 1.10) rectangle (14.10, 2.00); \draw[newdark, very thick] (9.60, 1.10) rectangle (14.10, 2.00);
-  \node[align=center, font=\fontsize{5.5}{6.6}\selectfont\bfseries, text=white] at (11.85, 1.55) {NEW (Thm~\ref*{thm:4}): Compact Pell, units,\\regulator \& PIP (3-branch\\calibration + Barvinok Lem.~\ref*{lem:barvinok-sum})};
+  \node[anchor=east, align=right, font=\fontsize{7.8}{8.8}\selectfont\bfseries, text=ink] at (3.48, 9.57) {Normal HSP\\(solvable groups)};
+  \fill[greenpriorfill] (3.65, 9.20) rectangle (6.85, 9.94);
+  \draw[greenprior, semithick] (3.65, 9.20) rectangle (6.85, 9.94);
+  \node[align=center, font=\fontsize{7.1}{8.1}\selectfont, text=ink] at (5.25, 9.57) {Ivanyos et al.\ (2003)};
+  \fill[grayopen] (6.85, 9.20) rectangle (15.35, 9.94);
+  \draw[grayopenedge, dashed, semithick] (6.85, 9.20) rectangle (15.35, 9.94);
+  \node[align=center, font=\fontsize{8.0}{9.0}\selectfont\bfseries, text=inkmuted] at (11.10, 9.57) {?\quad Open in $\mathsf{EQP}$};
 
-  \node[anchor=east, align=right, font=\scriptsize\bfseries] at (3.05, 0.50) {Quadratic Class, Ray,\\Narrow \& $S$-Unit Grps};
-  \fill[priorpale] (3.20, 0.05) rectangle (6.10, 0.95); \draw[newdark!65] (3.20, 0.05) rectangle (6.10, 0.95);
-  \node[align=center, font=\fontsize{5.6}{6.6}\selectfont, text=newdark!85!black] at (4.65, 0.50) {Prior: Hallgren (2007)\\real ordinary class groups};
-  \fill[white] (6.25, 0.05) rectangle (9.45, 0.95); \draw[black!55, dashed] (6.25, 0.05) rectangle (9.45, 0.95);
-  \node[align=center, font=\fontsize{5.7}{6.7}\selectfont, text=black!75] at (7.85, 0.50) {Open in $\mathsf{EQP}$\\(overlap leakage)};
-  \fill[newdark] (9.60, 0.05) rectangle (14.10, 0.95); \draw[newdark, very thick] (9.60, 0.05) rectangle (14.10, 0.95);
-  \node[align=center, font=\fontsize{5.5}{6.6}\selectfont\bfseries, text=white] at (11.85, 0.50) {NEW (Thm~\ref*{thm:5} \& Cor.~\ref*{cor:5.1}): All real\\\& imag.\ class, ray, narrow \&\\compact unit/$S$-unit groups};
+  \node[anchor=east, align=right, font=\fontsize{7.8}{8.8}\selectfont\bfseries, text=ink] at (3.48, 8.63) {Pell's equation,\\units \& PIP};
+  \fill[greenpriorfill] (3.65, 8.26) rectangle (6.85, 9.00);
+  \draw[greenprior, semithick] (3.65, 8.26) rectangle (6.85, 9.00);
+  \node[align=center, font=\fontsize{7.5}{8.5}\selectfont, text=ink] at (5.25, 8.63) {Hallgren (2007)};
+  \fill[grayopen] (6.85, 8.26) rectangle (15.35, 9.00);
+  \draw[grayopenedge, dashed, semithick] (6.85, 8.26) rectangle (15.35, 9.00);
+  \node[align=center, font=\fontsize{8.0}{9.0}\selectfont\bfseries, text=inkmuted] at (11.10, 8.63) {?\quad Open in $\mathsf{EQP}$};
+
+  \node[anchor=east, align=right, font=\fontsize{7.8}{8.8}\selectfont\bfseries, text=ink] at (3.48, 7.69) {Quadratic class,\\ray \& $S$-unit grps};
+  \fill[greenpriorfill] (3.65, 7.32) rectangle (6.85, 8.06);
+  \draw[greenprior, semithick] (3.65, 7.32) rectangle (6.85, 8.06);
+  \node[align=center, font=\fontsize{7.2}{8.1}\selectfont, text=ink] at (5.25, 7.69) {Hallgren (real ord.)};
+  \fill[grayopen] (6.85, 7.32) rectangle (15.35, 8.06);
+  \draw[grayopenedge, dashed, semithick] (6.85, 7.32) rectangle (15.35, 8.06);
+  \node[align=center, font=\fontsize{8.0}{9.0}\selectfont\bfseries, text=inkmuted] at (11.10, 7.69) {?\quad Open in $\mathsf{EQP}$};
+
+  \node[anchor=west, font=\fontsize{9.2}{10.2}\selectfont\bfseries, text=greenproved] at (0.0, 6.42) {(b) This paper};
+
+  \draw[grayopenedge!80, dashed, thick] (6.85, 1.35) -- (6.85, 6.20);
+  \draw[grayopenedge!80, dashed, thick] (10.55, 1.35) -- (10.55, 6.20);
+
+  \node[anchor=east, align=right, font=\fontsize{7.8}{8.8}\selectfont\bfseries, text=ink] at (3.48, 5.67) {Abelian \&\\$\mathbb{Z}^n$-lattice HSP};
+  \fill[greenpriorfill] (3.65, 5.30) rectangle (11.75, 6.04);
+  \draw[greenprior, semithick] (3.65, 5.30) rectangle (11.75, 6.04);
+  \draw[greenprior!55, dashed] (6.85, 5.30) -- (6.85, 6.04);
+  \draw[greenprior!55, dashed] (10.55, 5.30) -- (10.55, 6.04);
+  \node[align=center, font=\fontsize{7.2}{8.1}\selectfont, text=inkmuted] at (5.25, 5.67) {Prior $\mathsf{BQP}$};
+  \node[align=center, font=\fontsize{7.2}{8.1}\selectfont, text=inkmuted] at (8.70, 5.67) {Prior rot./$\mathrm{QFT}_m$};
+  \node[align=center, font=\fontsize{6.6}{7.4}\selectfont, text=inkmuted] at (11.15, 5.67) {1-elem.};
+  \fill[greenproved] (11.75, 5.30) rectangle (15.35, 6.04);
+  \draw[greenproved, very thick] (11.75, 5.30) rectangle (15.35, 6.04);
+  \node[align=center, font=\fontsize{7.2}{8.1}\selectfont\bfseries, text=white] at (13.55, 5.67) {Thm.~\ref*{thm:1}: all binary\\[-1pt]orders \& state oracles};
+
+  \node[anchor=east, align=right, font=\fontsize{7.8}{8.8}\selectfont\bfseries, text=ink] at (3.48, 4.73) {Solvable\\black-box groups};
+  \fill[greenpriorfill] (3.65, 4.36) rectangle (10.55, 5.10);
+  \draw[greenprior, semithick] (3.65, 4.36) rectangle (10.55, 5.10);
+  \draw[greenprior!55, dashed] (6.85, 4.36) -- (6.85, 5.10);
+  \node[align=center, font=\fontsize{7.2}{8.1}\selectfont, text=inkmuted] at (5.25, 4.73) {Prior $\mathsf{BQP}$};
+  \node[align=center, font=\fontsize{7.2}{8.1}\selectfont, text=inkmuted] at (8.70, 4.73) {Prior $\mathrm{QFT}_m$-oracle};
+  \fill[greenproved] (10.55, 4.36) rectangle (15.35, 5.10);
+  \draw[greenproved, very thick] (10.55, 4.36) rectangle (15.35, 5.10);
+  \node[align=center, font=\fontsize{7.4}{8.4}\selectfont\bfseries, text=white] at (12.95, 4.73) {Thm.~\ref*{thm:2}: no prime list or $\mathrm{QFT}_m$};
+
+  \node[anchor=east, align=right, font=\fontsize{7.8}{8.8}\selectfont\bfseries, text=ink] at (3.48, 3.79) {Normal HSP\\(solvable groups)};
+  \fill[greenpriorfill] (3.65, 3.42) rectangle (6.85, 4.16);
+  \draw[greenprior, semithick] (3.65, 3.42) rectangle (6.85, 4.16);
+  \node[align=center, font=\fontsize{7.2}{8.1}\selectfont, text=inkmuted] at (5.25, 3.79) {Prior $\mathsf{BQP}$};
+  \fill[greenproved] (6.85, 3.42) rectangle (15.35, 4.16);
+  \draw[greenproved, very thick] (6.85, 3.42) rectangle (15.35, 4.16);
+  \node[align=center, font=\fontsize{7.6}{8.6}\selectfont\bfseries, text=white] at (11.10, 3.79) {Thm.~\ref*{thm:3}: exact normal HSP over $\mathcal{G}_0$ (depth $4$)};
+
+  \node[anchor=east, align=right, font=\fontsize{7.8}{8.8}\selectfont\bfseries, text=ink] at (3.48, 2.85) {Pell's equation,\\units \& PIP};
+  \fill[greenpriorfill] (3.65, 2.48) rectangle (6.85, 3.22);
+  \draw[greenprior, semithick] (3.65, 2.48) rectangle (6.85, 3.22);
+  \node[align=center, font=\fontsize{7.2}{8.1}\selectfont, text=inkmuted] at (5.25, 2.85) {Prior $\mathsf{BQP}$};
+  \fill[greenproved] (6.85, 2.48) rectangle (15.35, 3.22);
+  \draw[greenproved, very thick] (6.85, 2.48) rectangle (15.35, 3.22);
+  \node[align=center, font=\fontsize{7.6}{8.6}\selectfont\bfseries, text=white] at (11.10, 2.85) {Thm.~\ref*{thm:4}: compact Pell, units, regulator \& PIP over $\mathcal{G}_0$};
+
+  \node[anchor=east, align=right, font=\fontsize{7.8}{8.8}\selectfont\bfseries, text=ink] at (3.48, 1.91) {Quadratic class,\\ray \& $S$-unit grps};
+  \fill[greenpriorfill] (3.65, 1.54) rectangle (6.85, 2.28);
+  \draw[greenprior, semithick] (3.65, 1.54) rectangle (6.85, 2.28);
+  \node[align=center, font=\fontsize{7.2}{8.1}\selectfont, text=inkmuted] at (5.25, 1.91) {Prior $\mathsf{BQP}$};
+  \fill[greenproved] (6.85, 1.54) rectangle (15.35, 2.28);
+  \draw[greenproved, very thick] (6.85, 1.54) rectangle (15.35, 2.28);
+  \node[align=center, font=\fontsize{7.5}{8.5}\selectfont\bfseries, text=white] at (11.10, 1.91) {Thm.~\ref*{thm:5} \& Cor.~\ref*{cor:5.1}: quadratic class, ray \& $S$-unit groups};
+
+  \draw[ink, thick, ->] (3.65, 1.12) -- (15.55, 1.12);
+  \draw[ink, thick] (3.65, 1.04) -- (3.65, 1.20);
+  \draw[ink, thick] (6.85, 1.04) -- (6.85, 1.20);
+  \draw[ink, thick] (10.55, 1.04) -- (10.55, 1.20);
+  \draw[ink, thick] (15.35, 1.04) -- (15.35, 1.20);
+  \node[anchor=north, font=\fontsize{7.4}{8.4}\selectfont, text=ink] at (5.25, 1.00) {Bounded-error $\mathsf{BQP}$};
+  \node[anchor=north, font=\fontsize{7.4}{8.4}\selectfont, text=ink] at (8.70, 1.00) {Rotation / $\mathrm{QFT}_m$ $\mathsf{EQP}$};
+  \node[anchor=north, font=\fontsize{7.4}{8.4}\selectfont\bfseries, text=greenproved] at (12.95, 1.00) {Fixed-gate $\mathsf{EQP}$ over $\mathcal{G}_0$};
+  \node[anchor=north, font=\fontsize{7.2}{8.2}\selectfont\itshape, text=inkmuted] at (9.50, 0.50) {Stricter exactness and fixed finite gate set $\longrightarrow$};
 \end{tikzpicture}
-
-\vspace{0.35cm}
-
-\begin{tikzpicture}[font=\scriptsize]
-  \definecolor{newdark}{RGB}{18,104,58}
-  \definecolor{priorpale}{RGB}{198,234,208}
-  \definecolor{inkblue}{RGB}{24,78,150}
-  \definecolor{nonred}{RGB}{182,36,36}
-
-  \begin{axis}[
-    width=0.86\textwidth,
-    height=5.0cm,
-    title style={font=\footnotesize\bfseries, align=center, yshift=5pt},
-    title={(b) Exact 1-step Grover boost $\sin^2(3\arcsin\sqrt{p})$ after dyadic calibration (Lemmas~\ref{lem:two-branch}--\ref{lem:three-branch})},
-    xlabel={Calibrated trial success probability $p$ on YES instances ($p = 0$ on NO instances)},
-    ylabel={Post-reflection success prob.},
-    xmin=0, xmax=0.63,
-    ymin=0, ymax=1.24,
-    xtick={0, 0.125, 0.25, 0.375, 0.5},
-    xticklabels={$0$, $1/8$, $1/4$, $3/8$, $1/2$},
-    ytick={0, 0.25, 0.5, 0.75, 1.0},
-    grid=both,
-    grid style={black!10, thin},
-    axis lines=left,
-    legend cell align=left,
-    legend style={at={(0.98, 0.03)}, anchor=south east, font=\fontsize{6.1}{7.1}\selectfont, fill=white, draw=black!30, inner sep=2.5pt},
-  ]
-    \addplot[inkblue, very thick, domain=0:0.50, samples=120] {x * (3 - 4*x)^2};
-    \addlegendentry{1-step $\mathcal{G}_0$ reflection: $p(3 - 4p)^2$}
-
-    \addplot[black!45, thick, dashed, domain=0:0.50, samples=2] {x};
-    \addlegendentry{Uncalibrated identity $p \mapsto p$}
-
-    \addplot[only marks, mark=*, mark size=2.8pt, newdark] coordinates {(0.25, 1.0)};
-    \addplot[only marks, mark=square*, mark size=2.6pt, nonred] coordinates {(0.0, 0.0)};
-
-    \draw[newdark, thick, dotted] (axis cs:0.25, 0) -- (axis cs:0.25, 1.0);
-    \draw[newdark, thick, dotted] (axis cs:0, 1.0) -- (axis cs:0.25, 1.0);
-
-    \node[anchor=north east, align=left, font=\fontsize{5.6}{6.5}\selectfont\bfseries, text=newdark, fill=white, fill opacity=0.96, text opacity=1, draw=newdark!70, inner sep=2.0pt] (yesbox) at (axis cs:0.62, 1.22) {Calibrated YES mass $p = 1/4$:\\Branch 1 $+$ Branch 2 (cancels $E_{a,i}$)\\$+$ Branch 3 (gap) $\implies \Pr = 1$};
-    \draw[newdark, very thick, ->] (yesbox.west) -- (axis cs:0.258, 1.005);
-
-    \node[anchor=west, align=left, font=\fontsize{5.6}{6.5}\selectfont\bfseries, text=nonred!90!black, fill=white, fill opacity=0.96, text opacity=1, draw=nonred!65, inner sep=2.0pt] at (axis cs:0.095, 0.43) {NO instances:\\$p = 0 \implies \Pr = 0$};
-    \draw[nonred!90!black, thick, ->] (axis cs:0.095, 0.34) -- (axis cs:0.008, 0.025);
-  \end{axis}
-\end{tikzpicture}
-\caption{Overview of the fixed-gate $\EQP$ results and calibration mechanism. \textbf{(a)}~Before-and-after landscape across five core problem classes and three quantum circuit models: prior bounded-error $\BQP$ algorithms~\cite{Sho97,Kit95,Wat01,IMS01,Hal07} and continuous-rotation / $\mathrm{QFT}_m$-oracle $\EQP$ algorithms~\cite{BH97,MZ04,II22,DFZQ25} left all five classes open over the strictly fixed finite gate set $\Ggate = \{\mathrm{NOT}, \mathrm{CNOT}, \mathrm{Toffoli}, \Hgate, \Sgate\}$ beyond single-element order/DLog cases~\cite{OAI26-F,Pul26,Kan26}; Theorems~\ref{thm:1}--\ref{thm:5} and Corollary~\ref{cor:5.1} place all five in zero-error fixed-gate $\EQP$. \textbf{(b)}~Three-branch signed-error dyadic calibration (Lemma~\ref{lem:three-branch}) cancels irrational discretization and continuous-overlap errors $E_{a,i}$ identically to zero to hit the exact dyadic mass $p = 1/4$, which a single $\Ggate$ Grover sign-reflection~\cite{Gro96} boosts to $\Pr = 1$ on YES and fixes at $\Pr = 0$ on NO.}\label{fig:overview}
+\caption{Polynomial-time reach across five core problem classes and three quantum circuit models of increasing strictness ($\Ggate$-$\EQP \subseteq \text{Rotation/}\mathrm{QFT}_m\text{-}\EQP \subseteq \BQP$). \textbf{(a)}~Previously known algorithms: bounded-error $\BQP$ algorithms~\cite{Sho97,Kit95,Wat01,IMS01,Hal07} and continuous-rotation / $\mathrm{QFT}_m$-oracle $\EQP$ algorithms~\cite{BH97,MZ04,II22,DFZQ25} left normal HSP in solvable groups, Pell's equation, and quadratic class groups open in $\EQP$, and left all five general classes open over the fixed finite gate set $\Ggate = \{\mathrm{NOT}, \mathrm{CNOT}, \mathrm{Toffoli}, \Hgate, \Sgate\}$ beyond single-element factoring, order, and prime-field discrete logarithm cases~\cite{OAI26-F,Pul26,Kan26}. \textbf{(b)}~This paper: keeping every prior polynomial-time region intact (pale green), Theorems~\ref{thm:1}--\ref{thm:5} and Corollary~\ref{cor:5.1} extend all five classes to zero-error fixed-gate $\EQP$ over $\Ggate$ (bold green).}\label{fig:overview}
 \end{figure}
 
 Prior exact quantum algorithms in algebra and number theory bypassed these obstructions by enlarging the circuit model or restricting the input:
@@ -191,12 +234,12 @@ Prior exact quantum algorithms in algebra and number theory bypassed these obstr
 
 \begin{table}[t!]
 \centering
-\caption{Before-and-after comparison across the five main problem classes resolved over $\Ggate$.}\label{tab:comparison}
+\caption{Comparison across the five main problem classes resolved over $\Ggate$.}\label{tab:comparison}
 \footnotesize
 \renewcommand{\arraystretch}{1.24}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
 \toprule
-\textbf{Problem class} & \textbf{Prior state of the art} & \textbf{This paper (fixed gate set $\Ggate$, $\Pr = 1$)} \\
+\textbf{Problem class} & \textbf{Previously known} & \textbf{This paper (fixed gate set $\Ggate$, $\Pr = 1$)} \\
 \midrule
 \textbf{Finite abelian \& $\mathbb{Z}^n$-lattice HSP} &
 Exact only over $\mathbb{Z}_2^n$~\cite{BH97}, with runtime rotations / $\mathrm{QFT}_m$~\cite{MZ04,II22,DFZQ25}, or 1-element fixed-gate tasks~\cite{OAI26-F,Pul26,Kan26}. &
@@ -439,7 +482,56 @@ Every entry satisfies $|M_{y,x}| \ge \alpha(1 - \delta^2) \ge ((1 - \delta - \de
 
 \section{Exact Dyadic Probability Calibration and Fixed-Dimension Lattice Summation}\label{sec:calibration}
 
-We unify the exact amplitude-amplification and probability-engineering primitives used throughout the paper. Both rely on the classical observation~\cite{Gro96,BH97,MZ04,OAI26-F} that a heralded unitary circuit succeeding with probability \emph{identically} $1/4$ on YES instances and $0$ on NO instances is boosted to probability \emph{identically}~$1$ (on YES) and~$0$ (on NO) by a single Grover sign-reflection step $-U(I - 2|0\rangle\langle 0|)U^\dagger (I - 2\Pi_{\mathrm{succ}}) U$, which uses only gates from $\Ggate$ (Figure~\ref{fig:overview}(b)).
+We unify the exact amplitude-amplification and probability-engineering primitives used throughout the paper. Both rely on the classical observation~\cite{Gro96,BH97,MZ04,OAI26-F} that a heralded unitary circuit succeeding with probability \emph{identically} $1/4$ on YES instances and $0$ on NO instances is boosted to probability \emph{identically}~$1$ (on YES) and~$0$ (on NO) by a single Grover sign-reflection step $-U(I - 2|0\rangle\langle 0|)U^\dagger (I - 2\Pi_{\mathrm{succ}}) U$, which uses only gates from $\Ggate$ (Figure~\ref{fig:grover-boost}).
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \definecolor{greenproved}{HTML}{15803D}
+  \definecolor{blueaccent}{HTML}{1D4ED8}
+  \definecolor{redexcluded}{HTML}{DC2626}
+  \definecolor{grayopenedge}{HTML}{64748B}
+  \definecolor{gridcol}{HTML}{E5E7EB}
+
+  \begin{axis}[
+    width=0.88\textwidth,
+    height=5.6cm,
+    title style={font=\footnotesize\bfseries, align=center, yshift=5pt},
+    title={Exact 1-step Grover boost $\sin^2(3\arcsin\sqrt{p})$ after dyadic calibration (Lemmas~\ref{lem:two-branch}--\ref{lem:three-branch})},
+    xlabel={Calibrated trial success probability $p$ on YES instances ($p = 0$ on NO instances)},
+    ylabel={Post-reflection success prob.},
+    xmin=0, xmax=0.65,
+    ymin=0, ymax=1.26,
+    xtick={0, 0.125, 0.25, 0.375, 0.5},
+    xticklabels={$0$, $1/8$, $1/4$, $3/8$, $1/2$},
+    ytick={0, 0.25, 0.5, 0.75, 1.0},
+    grid=both,
+    grid style={gridcol, thin},
+    axis lines=left,
+    legend cell align=left,
+    legend style={at={(0.98, 0.04)}, anchor=south east, font=\fontsize{6.6}{7.6}\selectfont, fill=white, fill opacity=0.98, text opacity=1, draw=grayopenedge!70, inner sep=3.0pt},
+  ]
+    \addplot[blueaccent, very thick, domain=0:0.50, samples=140] {x * (3 - 4*x)^2};
+    \addlegendentry{1-step $\mathcal{G}_0$ reflection: $p(3 - 4p)^2$}
+
+    \addplot[grayopenedge, thick, dashed, domain=0:0.50, samples=2] {x};
+    \addlegendentry{Uncalibrated identity $p \mapsto p$}
+
+    \addplot[only marks, mark=*, mark size=3.0pt, greenproved] coordinates {(0.25, 1.0)};
+    \addplot[only marks, mark=square*, mark size=2.8pt, redexcluded] coordinates {(0.0, 0.0)};
+
+    \draw[greenproved, thick, dotted] (axis cs:0.25, 0) -- (axis cs:0.25, 1.0);
+    \draw[greenproved, thick, dotted] (axis cs:0, 1.0) -- (axis cs:0.25, 1.0);
+
+    \node[anchor=north east, align=left, font=\fontsize{6.4}{7.4}\selectfont\bfseries, text=greenproved, fill=white, fill opacity=0.98, text opacity=1, draw=greenproved!80, inner sep=2.8pt] (yesbox) at (axis cs:0.64, 1.22) {Calibrated YES mass $p = 1/4$:\\Branch 1 $+$ Branch 2 (cancels $E_{a,i}$)\\$+$ Branch 3 (gap) $\implies \Pr = 1$};
+    \draw[greenproved, very thick, ->] (yesbox.west) -- (axis cs:0.262, 1.005);
+
+    \node[anchor=west, align=left, font=\fontsize{6.4}{7.4}\selectfont\bfseries, text=redexcluded, fill=white, fill opacity=0.98, text opacity=1, draw=redexcluded!75, inner sep=2.8pt] (nobox) at (axis cs:0.080, 0.36) {NO instances:\\$p = 0 \implies \Pr = 0$};
+    \draw[redexcluded, thick, ->] (nobox.south west) -- (axis cs:0.010, 0.025);
+  \end{axis}
+\end{tikzpicture}
+\caption{Exact one-step Grover amplification after dyadic calibration. Three-branch signed-error dyadic calibration (Lemma~\ref{lem:three-branch}) cancels irrational discretization and continuous-overlap errors $E_{a,i}$ identically to zero to hit the exact dyadic mass $p = 1/4$, which a single $\Ggate$ Grover sign-reflection~\cite{Gro96} boosts to $\Pr = 1$ on YES and fixes at $\Pr = 0$ on NO.}\label{fig:grover-boost}
+\end{figure}
 
 \begin{lemma}[Two-Branch Exact Calibration from a Unique Verifiable Witness]\label{lem:two-branch}
 Suppose a decision/search problem has, on every YES instance, a unique valid binary witness $w \in \{0, 1\}^W$ accepted by a polynomial-size deterministic or clean deterministic-output exact quantum verifier over $\Ggate$ (rejecting all candidates on every NO instance). Suppose a polynomial-size circuit $U_1$ over $\Ggate$ runs with a fixed polynomial clock and precision schedule such that on NO its verified success probability is~$0$, and on YES every verified success outputs the unique witness $w$ with exact total verified success probability equal to a dyadic rational $s \ge 1/2$ computable (given the instance and $w$) with probability~$1$ and clean uncomputation by a polynomial-size deterministic or exact quantum subroutine over $\Ggate$. Then there is a polynomial-size circuit over $\Ggate$ that decides YES/NO with probability identically~$1$ and, on YES, outputs $w$ with probability identically~$1$ (hence also operates cleanly in superposition by copying the deterministic output and uncomputing).
@@ -1159,7 +1251,7 @@ Because $\lambda_{i,m} \neq 0$ and $\omega_{i,m}$ is nilpotent in $\mathcal{A}$,
 
 \section*{Acknowledgments}
 
-This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \begingroup\raggedright
 \begin{thebibliography}{99}
